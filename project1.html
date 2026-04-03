@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Colokit Brand Strategy | Avery Do</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Sora:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface:           #FEF8F3;
+      --surface-low:       #F8F3ED;
+      --surface-container: #F2EDE8;
+      --surface-high:      #FFFFFF;
+      --on-surface:        #34322D;
+      --on-surface-muted:  #8A8480;
+      --on-surface-faint:  #B6B1AA;
+      --primary:           #775757;
+      --primary-container: #F5CACA;
+      --on-primary:        #FFFFFF;
+      --card-rose:         #F2C8C8;
+      --card-lav:          #D8D0F0;
+      --card-mint:         #C6E8D4;
+      --card-sky:          #C4DCEE;
+      --card-yellow:       #F5E6C0;
+      --card-peach:        #F5D4BC;
+      --ghost-border:      rgba(182, 177, 170, 0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    body {
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* ── NAV ── */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.8rem 0 2.5rem;
+    }
+    .nav-back {
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .1em;
+      color: var(--on-surface-muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      transition: color .2s ease;
+    }
+    .nav-back:hover { color: var(--on-surface); }
+    .nav-title {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+    }
+
+    /* ── SECTION 1: HERO ── */
+    .hero-card {
+      background: var(--card-yellow);
+      border-radius: 24px;
+      padding: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3.5rem);
+      margin-bottom: 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .cs-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: .35rem 1rem;
+      background: rgba(255,255,255,.55);
+      backdrop-filter: blur(8px);
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+      margin-bottom: 1.8rem;
+    }
+    .hero-h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(3rem, 6vw, 5.2rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -.03em;
+      color: var(--on-surface);
+      margin-bottom: 1.2rem;
+      text-wrap: balance;
+    }
+    .hero-h1 em { font-style: italic; }
+    .hero-sub {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(.95rem, 1.5vw, 1.15rem);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--on-surface-muted);
+      max-width: 520px;
+      line-height: 1.65;
+      text-wrap: balance;
+    }
+
+    /* ── SECTION 2: BRIEF ── */
+    .brief-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 3rem;
+      margin-bottom: 5rem;
+      align-items: start;
+    }
+    .project-id .mono-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: .3rem;
+      display: block;
+    }
+    .project-id .proj-num {
+      font-family: 'Fraunces', serif;
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1;
+      margin-bottom: 1.4rem;
+    }
+    .project-id .meta-block { margin-bottom: 1rem; }
+    .project-id .meta-val { font-weight: 600; font-size: .85rem; color: var(--on-surface); }
+    .project-id .meta-sub { font-size: .75rem; color: var(--on-surface-muted); margin-top: .15rem; }
+    .disciplines { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .45rem; }
+    .disc-chip {
+      padding: .2rem .65rem;
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .06em;
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .brief-card {
+      background: var(--surface-high);
+      border-radius: 20px;
+      padding: 2.2rem 2.4rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+    }
+    .brief-card .mono-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:.8rem; display:block; }
+    .brief-card h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin-bottom: 1rem;
+      text-wrap: balance;
+    }
+    .brief-card p { font-size: .88rem; color: var(--on-surface-muted); line-height: 1.85; }
+
+    /* ── CHAPTER LAYOUT ── */
+    .chapter-section { margin-bottom: 6rem; }
+    .chapter-header { margin-bottom: 2.5rem; border-bottom: 1px solid var(--ghost-border); padding-bottom: 2.5rem; }
+    .chapter-num { font-family: 'DM Mono', monospace; font-size: .65rem; letter-spacing: .12em; color: var(--on-surface-muted); margin-bottom: .8rem; display: block; }
+    .chapter-title { font-family: 'Fraunces', serif; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 700; color: var(--on-surface); line-height: 1.1; }
+    
+    .chapter-body { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+    .chapter-col { display: flex; flex-direction: column; gap: .8rem; }
+    .col-label { font-family: 'DM Mono', monospace; font-size: .55rem; letter-spacing: .12em; text-transform: uppercase; color: var(--on-surface-faint); display: block; }
+    .col-text { font-size: .95rem; color: var(--on-surface-muted); line-height: 1.7; }
+    
+    .media-box { background: var(--surface-container); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--on-surface-faint); border: 1px dashed var(--on-surface-faint); min-height: 200px; text-align: center; gap: .8rem; padding: 2rem; transition: border-color .2s ease; }
+    .media-box:hover { border-color: var(--on-surface-muted); }
+    .media-icon { font-size: 2rem; opacity: .4; }
+    .media-text { font-family: 'DM Mono', monospace; font-size: .65rem; text-transform: uppercase; letter-spacing: .1em; color: var(--on-surface-muted); }
+
+    .grid-3-vertical { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+    .grid-3-vertical .media-box { aspect-ratio: 9/16; }
+    
+    .grid-2-horizontal { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 3rem; }
+    .grid-2-horizontal .media-box { aspect-ratio: 16/9; }
+
+    .grid-3-square { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+    .grid-3-square .media-box { aspect-ratio: 1/1; }
+
+    .grid-btl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 3rem; }
+    .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-2x2 .media-box { aspect-ratio: 1/1; }
+    .map-box { background: var(--surface-container); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--on-surface-muted); padding: 2rem; min-height: 400px; line-height: 1.6; border: 1px dashed var(--on-surface-faint); }
+
+    /* achievement rows defined below */
+    .activity-section { margin-bottom: 2rem; }
+    .activity-badge { display: inline-block; background: #2B45D4; color: #FFFFFF; padding: .4rem 1.4rem; font-family: 'DM Mono', monospace; font-size: .85rem; font-weight: 700; text-transform: uppercase; margin-bottom: 1.5rem; box-shadow: 2px 2px 0px rgba(0,0,0,0.1); }
+    .activity-sub { font-family: 'DM Mono', monospace; font-size: 1.3rem; font-weight: 700; color: #DE9B2A; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: .05em; }
+    .responsibilities-list { list-style: none; margin-bottom: 2rem; color: var(--on-surface); font-size: .95rem; line-height: 1.8; font-weight: 500; }
+    .responsibilities-list strong { display: block; margin-bottom: .8rem; }
+    .responsibilities-list li { margin-bottom: .5rem; padding-left: 1.2rem; position: relative; }
+    .responsibilities-list li::before { content: '•'; position: absolute; left: 0; color: var(--on-surface-muted); }
+    
+    .media-box { background: var(--surface-low); position: relative; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--on-surface-muted); border: 2px dashed var(--on-surface-faint); min-height: 200px; text-align: center; gap: .8rem; padding: 2rem; transition: background .2s ease; }
+    .media-box:hover { background: var(--surface-container); }
+    .media-icon { font-size: 2.2rem; opacity: .7; }
+    .media-text { font-family: 'DM Mono', monospace; font-size: .65rem; text-transform: uppercase; letter-spacing: .08em; }
+
+    .grid-3-vertical { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
+    .grid-3-vertical .media-box { aspect-ratio: 9/16; }
+    
+    .grid-2-horizontal { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+    .grid-2-horizontal .media-box { aspect-ratio: 16/9; }
+
+    .grid-3-square { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
+    .grid-3-square .media-box { aspect-ratio: 1/1; }
+
+    .grid-btl { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+    .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-2x2 .media-box { aspect-ratio: 1/1; }
+    .map-box { background: var(--surface-low); border: 2px dashed var(--on-surface-faint); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--on-surface-muted); padding: 2rem; min-height: 400px; line-height: 1.6; }
+
+    /* Achievement rows — outcome-card pattern per design system */
+    .achievements-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .8rem;
+      margin-bottom: 5rem;
+    }
+    .ach-col {
+      background: var(--surface-high);
+      border-radius: 18px;
+      padding: 1.5rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .ach-col:hover { transform: translateY(-3px); box-shadow: 0 8px 48px rgba(52,50,45,.08); }
+    .ach-val {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1;
+      margin-bottom: .5rem;
+    }
+    .ach-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      font-weight: 400;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: .3rem;
+    }
+    .ach-sub {
+      font-size: .76rem;
+      color: var(--on-surface-muted);
+      line-height: 1.6;
+    }
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 5rem;
+    }
+    .stat-card {
+      background: var(--surface-high);
+      border-radius: 18px;
+      padding: 1.6rem 1.4rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+      text-align: center;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 48px rgba(52,50,45,.08); }
+    .stat-val {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1;
+      margin-bottom: .4rem;
+    }
+    .stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .56rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      line-height: 1.5;
+    }
+
+    /* ── SECTION 4: WORKSTREAMS ── */
+    .workstreams-section { margin-bottom: 5rem; }
+    .section-mono {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: 2rem;
+      display: block;
+    }
+    .section-h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin-bottom: 2rem;
+      text-wrap: balance;
+    }
+
+    .ws-card {
+      background: var(--surface-high);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+      box-shadow: 0 3px 24px rgba(52,50,45,.04);
+    }
+    .ws-header {
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      gap: 1rem;
+    }
+    .ws-header:hover { background: var(--surface-container); }
+    .ws-header-left { display: flex; align-items: center; gap: .9rem; }
+    .ws-num {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .1em;
+      color: var(--on-surface-faint);
+      flex-shrink: 0;
+    }
+    .ws-title {
+      font-family: 'Sora', sans-serif;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .ws-arrow {
+      font-family: 'DM Mono', monospace;
+      font-size: .8rem;
+      color: var(--on-surface-faint);
+      transition: transform .2s ease;
+      flex-shrink: 0;
+    }
+    .ws-card.open .ws-arrow { transform: rotate(45deg); }
+
+    .ws-body {
+      display: none;
+      padding: 0 1.5rem 1.5rem;
+      border-top: 1px solid var(--ghost-border);
+    }
+    .ws-card.open .ws-body { display: block; }
+
+    .ws-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 1.2rem;
+    }
+    .ws-col-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: .6rem;
+      display: block;
+    }
+    .ws-col p { font-size: .82rem; color: var(--on-surface-muted); line-height: 1.8; }
+    .ws-col strong { color: var(--on-surface); font-weight: 600; }
+
+    /* Responsibility list */
+    .ws-list { padding-left: 1rem; margin: 0; }
+    .ws-list li { font-size: .82rem; color: var(--on-surface-muted); line-height: 1.85; margin-bottom: .3rem; }
+
+    /* ATL/BTL badge */
+    .atl-btl-label { margin-bottom: 1rem; }
+    .atl-btl-badge {
+      display: inline-block;
+      padding: .3rem .9rem;
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      background: var(--card-rose);
+      color: #7A2A2A;
+      font-weight: 500;
+    }
+
+    /* Media placeholder grid */
+    .media-placeholder {
+      display: grid;
+      gap: .8rem;
+      margin-top: 1.2rem;
+    }
+    .media-placeholder.grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .media-placeholder.grid-2 { grid-template-columns: 1fr 1fr; }
+    .media-placeholder.grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .media-slot {
+      background: var(--surface-container);
+      border-radius: 14px;
+      aspect-ratio: 4/3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .08em;
+      color: var(--on-surface-faint);
+      text-transform: uppercase;
+      overflow: hidden;
+      position: relative;
+    }
+    .media-slot img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 14px;
+    }
+    .media-slot .slot-icon { font-size: 1.4rem; }
+    .media-slot-video {
+      background: #1C1917;
+      border-radius: 14px;
+      aspect-ratio: 16/9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      overflow: hidden;
+    }
+    .media-slot-video iframe {
+      width: 100%; height: 100%;
+      border: none;
+      border-radius: 14px;
+    }
+    .media-slot-video .play-ph {
+      font-size: 2rem;
+      color: rgba(255,255,255,.3);
+    }
+    .media-slot-video .ph-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .08em;
+      color: rgba(255,255,255,.3);
+      text-transform: uppercase;
+    }
+    .media-section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin: 1.4rem 0 .7rem;
+      display: block;
+    }
+    @media (max-width: 600px) {
+      .media-placeholder.grid-4 { grid-template-columns: 1fr 1fr; }
+      .media-placeholder.grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .ws-results {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .6rem;
+      margin-top: 1.2rem;
+    }
+    .ws-result {
+      background: var(--surface-container);
+      border-radius: 12px;
+      padding: .8rem 1rem;
+    }
+    .ws-result .r-val {
+      font-family: 'Fraunces', serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1;
+    }
+    .ws-result .r-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .08em;
+      color: var(--on-surface-muted);
+      margin-top: .25rem;
+    }
+
+    /* ── SECTION 5: EDITORIAL QUOTE ── */
+    .editorial-section { margin-bottom: 5rem; }
+    .editorial-quote {
+      background: var(--card-rose);
+      border-radius: 20px;
+      padding: 2.5rem 3rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .editorial-quote p {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.1rem, 2vw, 1.4rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.7;
+      color: var(--on-surface);
+    }
+
+    /* Tools row */
+    .tools-row {
+      background: var(--surface-high);
+      border-radius: 16px;
+      padding: 1.4rem 1.8rem;
+      box-shadow: 0 3px 24px rgba(52,50,45,.04);
+    }
+    .tools-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: .8rem;
+      display: block;
+    }
+    .tools-pills { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .tool-pill {
+      padding: .25rem .75rem;
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .04em;
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    /* ── SECTION 6: IMPACT TABLE ── */
+    .impact-section { margin-bottom: 5rem; }
+    .impact-section h2 { font-family:'Fraunces',serif; font-size:1.5rem; font-weight:700; color:var(--on-surface); margin-bottom:1.5rem; }
+    .impact-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 .5rem;
+    }
+    .impact-table thead tr th {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      font-weight: 400;
+      padding: .5rem 1.2rem;
+      text-align: left;
+    }
+    .impact-table tbody tr td {
+      padding: 1rem 1.2rem;
+      font-size: .83rem;
+      color: var(--on-surface);
+      background: var(--surface-high);
+      box-shadow: 0 2px 20px rgba(52,50,45,.04);
+    }
+    .impact-table tbody tr td:first-child { border-radius: 12px 0 0 12px; font-weight: 600; }
+    .impact-table tbody tr td:last-child { border-radius: 0 12px 12px 0; }
+    .impact-val { font-family:'Fraunces',serif; font-weight:700; color:var(--primary); }
+
+    /* ── PAGE NAV ── */
+    .page-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3rem 0 4rem;
+    }
+    .pfn-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .65rem 1.4rem;
+      border-radius: 9999px;
+      font-size: .78rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all .2s ease;
+    }
+    .pfn-ghost { background: transparent; color: var(--on-surface-muted); outline: 1px solid var(--ghost-border); }
+    .pfn-ghost:hover { color: var(--on-surface); background: var(--surface-container); }
+    .pfn-primary { background: var(--on-surface); color: var(--surface); }
+    .pfn-primary:hover { background: #2A2720; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 720px) {
+      body { padding: 0 1.2rem; }
+      .brief-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .grid-3-vertical, .grid-2-horizontal, .grid-3-square, .grid-btl { grid-template-columns: 1fr; }
+      .grid-3-vertical .media-box { aspect-ratio: auto; height: 360px; }
+      .chapter-body { grid-template-columns: 1fr; gap: 2rem; }
+      .achievements-row { grid-template-columns: 1fr; }
+  .grid-3-vertical .media-box { aspect-ratio: auto; height: 360px; }
+      /* achievements-row already handled above */
+      .ws-row { grid-template-columns: 1fr; gap: 1rem; }
+      .ws-results { grid-template-columns: 1fr 1fr; }
+      .editorial-quote { padding: 2rem 1.5rem; }
+    }
+    @media (max-width: 480px) {
+      .hero-h1 { font-size: 2.4rem; }
+      .impact-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ── ANIMATION ── */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp .6s ease both; }
+    .delay-1 { animation-delay: .1s; }
+    .delay-2 { animation-delay: .2s; }
+    .delay-3 { animation-delay: .3s; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="top-nav fade-up">
+    <a href="projects-gallery.html" class="nav-back">← All Projects</a>
+    <div class="nav-title">Colokit: Brand Strategy</div>
+  </nav>
+
+  <!-- SECTION 1: HERO -->
+  <section class="hero-card fade-up delay-1">
+    <div class="cs-chip">Project 01 · Marketing & Brand Strategy</div>
+    <h1 class="hero-h1">From Consumer<br>Insight to<br><em>Brand Activation.</em></h1>
+    <p class="hero-sub">Two years building Colokit's market position from the ground up: across KOC networks, 360° campaigns, and 200+ retail touchpoints nationwide.</p>
+  </section>
+
+  <!-- SECTION 2: BRIEF -->
+  <section class="brief-grid fade-up delay-2">
+    <div class="project-id">
+      <span class="mono-label">Project</span>
+      <div class="proj-num">No. 01</div>
+
+      <div class="meta-block">
+        <span class="mono-label">Company</span>
+        <div class="meta-val">Thien Long Group</div>
+        <div class="meta-sub">Brand: Colokit</div>
+      </div>
+
+      <div class="meta-block">
+        <span class="mono-label">Role & Period</span>
+        <div class="meta-val">Brand Strategy Specialist</div>
+        <div class="meta-sub">Aug 2022 – Dec 2024 · Ho Chi Minh City</div>
+      </div>
+
+      <div class="meta-block">
+        <span class="mono-label">Disciplines</span>
+        <div class="disciplines">
+          <span class="disc-chip">Brand Strategy</span>
+          <span class="disc-chip">KOC Network</span>
+          <span class="disc-chip">Trade Marketing</span>
+          <span class="disc-chip">Consumer Research</span>
+          <span class="disc-chip">Excel Analytics</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="brief-card">
+      <span class="mono-label">The Brief</span>
+      <h2>How do you build a creative stationery brand with two completely different audiences, and make the data show up in revenue?</h2>
+      <p>Colokit is the creative stationery brand of Thien Long Group, one of Vietnam's leading stationery manufacturers. The challenge: build brand equity and commercial traction simultaneously across two distinct segments: Gen Z teenage artists and millennial mothers, while managing 200+ retail touchpoints, seasonal campaign cycles, and real-time KPI tracking. Every strategic decision had to be both creatively sharp and commercially defensible.</p>
+    </div>
+  </section>
+
+  <!-- ATL LABEL -->
+  <div class="atl-btl-label fade-up delay-2">
+    <span class="atl-btl-badge">ATL Activities</span>
+  </div>
+
+  <!-- CHAPTER 01: KOC STRATEGY -->
+  <section class="chapter-section fade-up delay-2">
+    <div class="chapter-header">
+      <span class="chapter-num">WORKSTREAM 01</span>
+      <h2 class="chapter-title">KOC Network Management.</h2>
+    </div>
+
+    <div class="chapter-body">
+      <div class="chapter-col">
+        <span class="col-label">Responsibilities</span>
+        <ul class="ws-list">
+          <li>Managed segmented KOC lists (Art, Mom & Baby) for targeted campaigns</li>
+          <li>Planned communication, tracked timelines, and ensured on-air delivery</li>
+          <li>Controlled KOC budgets per campaign and aligned with performance KPIs</li>
+        </ul>
+      </div>
+      <div class="chapter-col">
+        <span class="col-label">The Approach</span>
+        <p class="col-text">Designed a tier-based KOC segmentation system, matching creator profiles to audience segments by behaviour and platform rather than follower count alone. Built segmented KOC lists per campaign, with communication plans, on-air delivery timelines, and budget allocations tracked against performance KPIs.</p>
+      </div>
+    </div>
+    
+    <!-- Gallery: ATL Activities -->
+    <div class="grid-2x2" style="margin-bottom: 1.5rem; gap: 1.5rem;">
+      <div style="border-radius: 16px; overflow: hidden; aspect-ratio: 9/16; background: #1C1917; box-shadow: 0 4px 30px rgba(0,0,0,0.06);">
+        <iframe src="https://www.tiktok.com/embed/v2/7391416182928149768" style="width: 100%; height: 100%; border: none;" allowfullscreen></iframe>
+      </div>
+      <div style="border-radius: 16px; overflow: hidden; aspect-ratio: 9/16; background: #1C1917; box-shadow: 0 4px 30px rgba(0,0,0,0.06);">
+        <iframe src="https://www.tiktok.com/embed/v2/7391072558512164114" style="width: 100%; height: 100%; border: none;" allowfullscreen></iframe>
+      </div>
+      <div style="border-radius: 16px; overflow: hidden; aspect-ratio: 9/16; background: #1C1917; box-shadow: 0 4px 30px rgba(0,0,0,0.06);">
+        <iframe src="https://www.tiktok.com/embed/v2/7391854518750727440" style="width: 100%; height: 100%; border: none;" allowfullscreen></iframe>
+      </div>
+      <div style="border-radius: 16px; overflow: hidden; aspect-ratio: 9/16; background: #1C1917; box-shadow: 0 4px 30px rgba(0,0,0,0.06);">
+        <iframe src="https://www.tiktok.com/embed/v2/7281523857998105874" style="width: 100%; height: 100%; border: none;" allowfullscreen></iframe>
+      </div>
+    </div>
+    <div class="grid-2-horizontal" style="gap: 1.5rem;">
+      <div style="border-radius: 16px; overflow: hidden; aspect-ratio: 16/9; background: #1C1917; box-shadow: 0 4px 30px rgba(0,0,0,0.06); position: relative;">
+        <a href="https://www.youtube.com/watch?v=rzKKoM3kHqA" target="_blank" style="display:block; width:100%; height:100%; text-decoration:none; position:relative;">
+          <img src="https://img.youtube.com/vi/rzKKoM3kHqA/maxresdefault.jpg" style="width:100%; height:100%; object-fit:cover; display:block;" alt="YouTube Thumbnail">
+          <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.25);">
+            <div style="width:64px; height:64px; background:rgba(255,0,0,0.9); border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow: 0 4px 20px rgba(255,0,0,0.4);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#FFF" xmlns="http://www.w3.org/2000/svg" style="margin-left: 4px;"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+        </a>
+      </div>
+      <div style="border-radius: 16px; overflow: hidden; aspect-ratio: 16/9; background: #1C1917; box-shadow: 0 4px 30px rgba(0,0,0,0.06); position: relative;">
+        <a href="https://www.youtube.com/watch?v=0crDOgh3Gpo" target="_blank" style="display:block; width:100%; height:100%; text-decoration:none; position:relative;">
+          <img src="https://img.youtube.com/vi/0crDOgh3Gpo/maxresdefault.jpg" style="width:100%; height:100%; object-fit:cover; display:block;" alt="YouTube Thumbnail">
+          <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.25);">
+            <div style="width:64px; height:64px; background:rgba(255,0,0,0.9); border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow: 0 4px 20px rgba(255,0,0,0.4);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#FFF" xmlns="http://www.w3.org/2000/svg" style="margin-left: 4px;"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+    
+    <!-- Achievements -->
+    <div class="achievements-row">
+      <div class="ach-col">
+        <div class="ach-val">+112%</div>
+        <div class="ach-label">Brand Awareness</div>
+        <div class="ach-sub">in teen art segment</div>
+      </div>
+      <div class="ach-col">
+        <div class="ach-val">100%</div>
+        <div class="ach-label">KPIs Delivery</div>
+        <div class="ach-sub">KOC delivery across campaigns</div>
+      </div>
+      <div class="ach-col">
+        <div class="ach-val">~20%</div>
+        <div class="ach-label">Budget Efficiency</div>
+        <div class="ach-sub">improvement via optimized tier-based rates</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 02: COMMUNICATION STRATEGY -->
+  <section class="chapter-section fade-up delay-3">
+    <div class="chapter-header">
+      <span class="chapter-num">WORKSTREAM 02</span>
+      <h2 class="chapter-title">Communication Strategy & Content Execution.</h2>
+    </div>
+
+    <div class="chapter-body">
+      <div class="chapter-col">
+        <span class="col-label">Responsibilities</span>
+        <ul class="ws-list">
+          <li>Planned and executed 360° campaigns across social media, in-store, and PR</li>
+          <li>Developed content for Gen Z and Mom & Baby segments in collaboration with agencies</li>
+          <li>Aligned messaging with brand direction and localised assets for retail rollout</li>
+        </ul>
+      </div>
+      <div class="chapter-col">
+        <span class="col-label">The Approach</span>
+        <p class="col-text">Executed 3 integrated seasonal campaigns combining social, in-store activation, and PR. Built a full-funnel content system for the Mom & Baby segment to drive both brand consideration and purchase conversion: with Facebook fanpage organic growth as a leading indicator.</p>
+      </div>
+    </div>
+    
+    <!-- Gallery -->
+    <div class="grid-3-square">
+      <div class="media-box" style="border: none; padding: 0;"><img src="assets/project-1/promo-image-1.avif" alt="Promo Image 1" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+      <div class="media-box" style="border: none; padding: 0;"><img src="assets/project-1/promo-image-2.avif" alt="Promo Image 2" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+      <div class="media-box" style="border: none; padding: 0;"><img src="assets/project-1/promo-image-3.png.avif" alt="Promo Image 3" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+    </div>
+    <div class="grid-2-horizontal" style="gap: 1.5rem;">
+      <div style="border-radius: 16px; overflow: hidden; aspect-ratio: 16/9; background: #1C1917; box-shadow: 0 4px 30px rgba(0,0,0,0.06);">
+        <iframe src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fmausacthongminh%2Fvideos%2F1645464006251337%2F&amp;show_text=0" style="width: 100%; height: 100%; border: none;" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+      </div>
+      <div style="border-radius: 16px; overflow: hidden; aspect-ratio: 16/9; background: #1C1917; box-shadow: 0 4px 30px rgba(0,0,0,0.06);">
+        <iframe src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fmausacthongminh%2Fvideos%2F774561711504488%2F&amp;show_text=0" style="width: 100%; height: 100%; border: none;" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+      </div>
+    </div>
+    
+    <!-- Achievements -->
+    <div class="achievements-row">
+      <div class="ach-col">
+        <div class="ach-val">+250%</div>
+        <div class="ach-label">Social Engagements</div>
+        <div class="ach-sub">boosted Facebook fanpage engagements within 6 months</div>
+      </div>
+      <div class="ach-col">
+        <div class="ach-val">100%</div>
+        <div class="ach-label">KPIs Delivery</div>
+        <div class="ach-sub">3 seasonal campaigns, multi-channel delivery</div>
+      </div>
+      <div class="ach-col">
+        <div class="ach-val">~20%</div>
+        <div class="ach-label">Segment Growth YoY</div>
+        <div class="ach-sub">Developed a full-funnel content system for Mom & Baby</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BTL LABEL -->
+  <div class="atl-btl-label fade-up delay-3">
+    <span class="atl-btl-badge" style="background: var(--card-lav); color: #4A2FA0;">BTL Activities</span>
+  </div>
+
+  <!-- CHAPTER 03: TRADE MARKETING -->
+  <section class="chapter-section fade-up delay-3">
+    <div class="chapter-header">
+      <span class="chapter-num">WORKSTREAM 03</span>
+      <h2 class="chapter-title">In-Store Promotions & Trade Marketing.</h2>
+    </div>
+
+    <div class="chapter-body">
+      <div class="chapter-col">
+        <span class="col-label">Responsibilities</span>
+        <ul class="ws-list">
+          <li>Planned and executed in-store campaigns across 200+ retail outlets nationwide</li>
+          <li>Localised POSM and promotion mechanics for key bookstore chains (Fahasa, Phuong Nam, Clever World)</li>
+          <li>Supported direct-discount launches and merchandising for new products</li>
+        </ul>
+      </div>
+      <div class="chapter-col">
+        <span class="col-label">The Approach</span>
+        <p class="col-text">Built automated Excel dashboards to track stock levels and sell-in KPIs in real time across <strong>10 MT points</strong> and <strong>119 GT points</strong> nationwide. Modelled demand simulations to forecast trends and inform trade strategy. Presented findings to senior leadership, enabling rapid adjustments to trade schemes and workforce allocation mid-campaign.</p>
+      </div>
+    </div>
+    
+    <!-- Gallery -->
+    <div style="background: var(--surface-high); border-radius: 20px; padding: 1.5rem; box-shadow: 0 4px 40px rgba(52,50,45,.05); display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; overflow: hidden;">
+      <!-- Map: left column — fixed 380px height, clipped -->
+      <div style="height: 380px; overflow: hidden; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+        <img src="assets/project-1/map-placeholders.jpeg" alt="Retail Point Distribution Map" style="width: 100%; height: 100%; object-fit: contain; display: block; mix-blend-mode: multiply;">
+      </div>
+      <!-- 2×2 retail photos: right column — same 380px height, 2 rows -->
+      <div style="height: 380px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: .75rem;">
+        <div style="border-radius: 10px; overflow: hidden;">
+          <img src="assets/project-1/promo-retail-1.avif" alt="Retail Photo 1" style="width:100%; height:100%; object-fit:cover; display:block;">
+        </div>
+        <div style="border-radius: 10px; overflow: hidden;">
+          <img src="assets/project-1/promo-retail-2.avif" alt="Retail Photo 2" style="width:100%; height:100%; object-fit:cover; display:block;">
+        </div>
+        <div style="border-radius: 10px; overflow: hidden;">
+          <img src="assets/project-1/promo-retail-3.png.avif" alt="Retail Photo 3" style="width:100%; height:100%; object-fit:cover; display:block;">
+        </div>
+        <div style="border-radius: 10px; overflow: hidden;">
+          <img src="assets/project-1/promo-retail-4.avif" alt="Retail Photo 4" style="width:100%; height:100%; object-fit:cover; display:block;">
+        </div>
+      </div>
+    </div>
+    
+    <!-- Achievements -->
+    <div class="achievements-row">
+      <div class="ach-col">
+        <div class="ach-val">+200</div>
+        <div class="ach-label">Retail Outlets</div>
+      </div>
+      <div class="ach-col">
+        <div class="ach-val">~17%</div>
+        <div class="ach-label">YoY Revenue Increase</div>
+        <div class="ach-sub">across top retail systems: Fahasa, Phuong Nam, and Clever World.</div>
+      </div>
+      <div class="ach-col">
+        <div class="ach-val">110%</div>
+        <div class="ach-label">KPIs Delivery</div>
+        <div class="ach-sub">2 seasonal campaigns</div>
+      </div>
+    </div>
+  </section>
+  <!-- SECTION 5: EDITORIAL QUOTE + TOOLS -->
+  <section class="editorial-section fade-up delay-3">
+
+    <div class="tools-row">
+      <span class="tools-label">Methods & Tools</span>
+      <div class="tools-pills">
+        <span class="tool-pill">Consumer Segmentation</span>
+        <span class="tool-pill">KOC / Influencer Strategy</span>
+        <span class="tool-pill">360° Campaign Planning</span>
+        <span class="tool-pill">Trade Marketing</span>
+        <span class="tool-pill">BTL Activation</span>
+        <span class="tool-pill">Excel KPI Dashboards</span>
+        <span class="tool-pill">Demand Modelling</span>
+        <span class="tool-pill">POSM Localisation</span>
+        <span class="tool-pill">Budget Management</span>
+        <span class="tool-pill">PivotTables</span>
+        <span class="tool-pill">Dynamic Charts</span>
+        <span class="tool-pill">City-based Consumer Research</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: IMPACT TABLE -->
+  <section class="impact-section fade-up delay-3">
+    <span class="section-mono">Business outcomes</span>
+    <h2>What the Numbers Mean Commercially.</h2>
+    <table class="impact-table">
+      <thead>
+        <tr>
+          <th>Workstream</th>
+          <th>Key Result</th>
+          <th>Commercial Significance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>KOC & Influencer</td>
+          <td><span class="impact-val">+112%</span> brand awareness</td>
+          <td>Tier-based targeting drove efficient reach into both segments without overspending on reach-only metrics</td>
+        </tr>
+        <tr>
+          <td>360° Campaigns</td>
+          <td><span class="impact-val">+250%</span> social engagement</td>
+          <td>Integrated campaign model proved that two-segment content systems can coexist within a single brand voice</td>
+        </tr>
+        <tr>
+          <td>Trade & Retail</td>
+          <td><span class="impact-val">+17%</span> YoY revenue</td>
+          <td>Real-time Excel dashboard enabled mid-activation adjustments: strategy became operational, not just directional</td>
+        </tr>
+        <tr>
+          <td>KPI Delivery</td>
+          <td><span class="impact-val">110%</span> across retail metrics</td>
+          <td>Consistent overdelivery across 150+ retail points demonstrates systematic execution, not one-off results</td>
+        </tr>
+        <tr>
+          <td>Budget Efficiency</td>
+          <td><span class="impact-val">~20%</span> cost reduction (Art segment)</td>
+          <td>Tier-based KOC model eliminated spend on low-fit creators, reinvesting into higher-conversion placements</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- PAGE NAV -->
+  <nav class="page-footer-nav fade-up">
+    <a href="projects-gallery.html" class="pfn-btn pfn-ghost">← All Projects</a>
+  </nav>
+
+</body>
+</html>

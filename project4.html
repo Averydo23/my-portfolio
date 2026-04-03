@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashDeal: Polyglot Persistence | Avery Do</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Sora:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface:           #FEF8F3;
+      --surface-low:       #F8F3ED;
+      --surface-container: #F2EDE8;
+      --surface-high:      #FFFFFF;
+      --on-surface:        #34322D;
+      --on-surface-muted:  #8A8480;
+      --on-surface-faint:  #B6B1AA;
+      --primary:           #775757;
+      --primary-dim:       #6A4B4C;
+      --primary-container: #F5CACA;
+      --on-primary:        #FFFFFF;
+      --card-rose:         #F2C8C8;
+      --card-lav:          #D8D0F0;
+      --card-mint:         #C6E8D4;
+      --card-sky:          #C4DCEE;
+      --card-yellow:       #F5E6C0;
+      --card-peach:        #F5D4BC;
+      --ghost-border:      rgba(182, 177, 170, 0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    body {
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* ── NAV ── */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.8rem 0 2.5rem;
+    }
+    .nav-back {
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .1em;
+      color: var(--on-surface-muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      transition: color .2s;
+    }
+    .nav-back:hover { color: var(--on-surface); }
+    .nav-title {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+    }
+
+    /* ── HERO ── */
+    .hero-card {
+      background: var(--card-lav);
+      border-radius: 24px;
+      padding: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3.5rem);
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.2);
+      pointer-events: none;
+    }
+    .cs-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: .35rem 1rem;
+      background: rgba(255,255,255,.55);
+      backdrop-filter: blur(8px);
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+      margin-bottom: 1.8rem;
+    }
+    .hero-h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(3rem, 6vw, 5.2rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -.03em;
+      color: var(--on-surface);
+      margin-bottom: 1.2rem;
+      text-wrap: balance;
+    }
+    .hero-h1 em { font-style: italic; }
+    .hero-sub {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(.95rem, 1.5vw, 1.2rem);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--on-surface-muted);
+      max-width: 520px;
+      line-height: 1.6;
+      text-wrap: balance;
+    }
+
+    /* ── BUSINESS CONTEXT ── */
+    .biz-context { margin-bottom: 5rem; }
+    .biz-context-grid {
+      display: grid;
+      grid-template-columns: 1fr 200px;
+      gap: 2rem;
+      margin-bottom: 1.2rem;
+      align-items: start;
+    }
+    @media (max-width: 720px) { .biz-context-grid { grid-template-columns: 1fr; } }
+    .biz-desc h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.3rem, 2vw, 1.7rem);
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--on-surface);
+      margin-bottom: 1rem;
+    }
+    .biz-desc p { font-size: .88rem; color: var(--on-surface-muted); line-height: 1.85; }
+    .biz-desc p + p { margin-top: .8rem; }
+    .biz-stats { display: flex; flex-direction: column; gap: .6rem; }
+    .biz-stat-card {
+      background: var(--surface-high);
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      box-shadow: 0 2px 20px rgba(52,50,45,.04);
+    }
+    .biz-stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .55rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface-faint);
+      margin-bottom: .2rem;
+    }
+    .biz-stat-val {
+      font-family: 'Fraunces', serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1;
+      margin-bottom: .2rem;
+    }
+    .biz-stat-sub { font-size: .72rem; color: var(--on-surface-muted); line-height: 1.4; }
+    .biz-tension {
+      background: var(--primary-container);
+      border-radius: 14px;
+      padding: 1.2rem 1.6rem;
+      display: flex;
+      align-items: flex-start;
+      gap: .8rem;
+    }
+    .biz-tension-icon { flex-shrink: 0; margin-top: .18rem; }
+    .biz-tension p { font-size: .85rem; color: var(--on-surface); line-height: 1.7; }
+    .biz-tension strong { font-weight: 600; }
+
+    /* ── SECTION LABELS ── */
+    .mono-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+
+    /* ── BRIEF GRID ── */
+    .brief-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 3rem;
+      margin-bottom: 5rem;
+      align-items: start;
+    }
+    @media (max-width: 720px) { .brief-grid { grid-template-columns: 1fr; gap: 2rem; } }
+
+    .project-id .proj-num {
+      font-family: 'Fraunces', serif;
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1;
+      margin-bottom: 1.4rem;
+    }
+    .project-id .meta-block { margin-bottom: 1rem; }
+    .project-id .meta-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-faint);
+      margin-bottom: .2rem;
+    }
+    .project-id .meta-val { font-weight: 600; font-size: .85rem; color: var(--on-surface); }
+    .project-id .meta-sub { font-size: .78rem; color: var(--on-surface-muted); }
+    .disciplines { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .45rem; }
+    .disc-chip {
+      padding: .2rem .65rem;
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .06em;
+      background: var(--card-lav);
+      color: var(--on-surface);
+    }
+    .disc-chip.mint { background: var(--card-mint); }
+    .disc-chip.rose { background: var(--card-rose); }
+
+    .brief-card {
+      background: var(--surface-high);
+      border-radius: 20px;
+      padding: 2.2rem 2.4rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+    }
+    .brief-card h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.3rem, 2vw, 1.7rem);
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--on-surface);
+      margin-bottom: 1rem;
+    }
+    .brief-card p { font-size: .88rem; color: var(--on-surface-muted); line-height: 1.85; }
+    .brief-card p + p { margin-top: .8rem; }
+
+    /* ── CONTEXT BANNER ── */
+    .context-banner {
+      background: var(--surface-high);
+      border-radius: 14px;
+      padding: 1.2rem 1.6rem;
+      margin-top: 1.5rem;
+      display: flex;
+      gap: .8rem;
+      align-items: flex-start;
+      box-shadow: 0 2px 20px rgba(52,50,45,.04);
+    }
+    .banner-text { font-size: .82rem; color: var(--on-surface-muted); line-height: 1.6; }
+    .banner-text strong { color: var(--on-surface); }
+
+    /* ── IMAGE PLACEHOLDER ── */
+    .img-placeholder {
+      background: var(--surface-container);
+      border-radius: 16px;
+      overflow: hidden;
+      text-align: center;
+      margin: 1.5rem 0 2rem;
+    }
+    .img-placeholder img {
+      width: 100%;
+      display: block;
+      border-radius: 16px;
+    }
+    .img-placeholder .ph-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-faint);
+      margin-bottom: .5rem;
+    }
+    .img-placeholder .ph-desc {
+      font-size: .84rem;
+      color: var(--on-surface-muted);
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    /* ── VISUAL BLOCK ── */
+    .visual-block {
+      background: var(--surface-high);
+      border-radius: 20px;
+      padding: 2rem 2.4rem;
+      margin-bottom: 5rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+    }
+    .visual-block .block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .visual-block h3 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .visual-block .block-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-top: .2rem;
+    }
+    .tech-pills-col { display: flex; flex-direction: column; gap: .5rem; min-width: 160px; }
+    .tech-pill-v {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .6rem .8rem;
+      background: var(--surface-container);
+      border-radius: 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .06em;
+      color: var(--on-surface);
+    }
+
+    /* Redis Key Naming visual */
+    .key-map {
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+      margin-top: 1.2rem;
+    }
+    .key-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem;
+      align-items: center;
+    }
+    .key-name {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      color: #96CEFF;
+      background: #1C1917;
+      padding: .35rem .8rem;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .key-desc {
+      font-size: .8rem;
+      color: var(--on-surface-muted);
+    }
+    .key-desc strong { color: var(--on-surface); font-weight: 600; }
+
+    /* ── PROCESS + OUTCOMES ── */
+    .process-outcomes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      margin-bottom: 5rem;
+      align-items: start;
+    }
+    @media (max-width: 720px) { .process-outcomes { grid-template-columns: 1fr; gap: 3rem; } }
+
+    .process-col h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin-bottom: 2.5rem;
+      text-wrap: balance;
+    }
+    .process-step { display: flex; gap: 1.1rem; margin-bottom: 1.8rem; }
+    .step-num {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      color: var(--on-surface-muted);
+      min-width: 24px;
+      padding-top: .15rem;
+    }
+    .step-content h4 { font-size: .88rem; font-weight: 600; color: var(--on-surface); margin-bottom: .3rem; }
+    .step-content p { font-size: .8rem; color: var(--on-surface-muted); line-height: 1.75; }
+
+    .outcomes-col { display: flex; flex-direction: column; gap: .8rem; }
+    .outcome-card {
+      background: var(--surface-high);
+      border-radius: 18px;
+      padding: 1.6rem 1.8rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .outcome-card:hover { transform: translateY(-2px); box-shadow: 0 8px 60px rgba(52,50,45,.08); }
+    .outcome-val {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1;
+    }
+    .outcome-val.text-val { font-size: clamp(1.3rem, 2vw, 1.8rem); }
+    .outcome-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-top: .4rem;
+    }
+    .outcome-icon { font-size: 1.1rem; color: var(--on-surface-faint); margin-top: .2rem; }
+
+    /* ── CODE BLOCKS ── */
+    .code-section { margin-bottom: 5rem; }
+    .code-section h2 { font-family:'Fraunces',serif; font-size:1.5rem; font-weight:700; color:var(--on-surface); margin-bottom:.6rem; }
+    .code-section .code-sub { font-size:.84rem; color:var(--on-surface-muted); margin-bottom:1.5rem; line-height:1.7; }
+    .code-wrap {
+      background: #1C1917;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(52,50,45,.12);
+      margin-bottom: 1.5rem;
+    }
+    .code-bar {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .8rem 1.2rem;
+      background: #28231F;
+    }
+    .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .cd-red { background: #FF5F57; }
+    .cd-yellow { background: #FEBC2E; }
+    .cd-green { background: #28C840; }
+    .code-filename { font-family:'DM Mono',monospace; font-size:.65rem; color: #8A8480; margin-left: .5rem; }
+    .code-wrap pre {
+      padding: 1.5rem 1.8rem;
+      overflow-x: auto;
+      font-family: 'DM Mono', monospace;
+      font-size: .78rem;
+      line-height: 1.8;
+      color: #E2D9D4;
+      margin: 0;
+    }
+    /* Syntax tokens */
+    .tok-kw  { color: #D8A0B0; }
+    .tok-fn  { color: #96CEFF; }
+    .tok-str { color: #A8D8A8; }
+    .tok-num { color: #F5C842; }
+    .tok-cm  { color: #6B6560; font-style: italic; }
+    .tok-op  { color: #C4DCEE; }
+    .tok-cls { color: #F5C842; }
+
+    /* Code annotation */
+    .code-annotation {
+      display: flex;
+      gap: .5rem;
+      align-items: flex-start;
+      padding: .8rem 1.2rem;
+      background: rgba(150,206,255,.08);
+      border-left: 2px solid #96CEFF;
+    }
+    .code-annotation p {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      color: #8A9BB0;
+      line-height: 1.6;
+    }
+
+    /* ── ARCHITECTURE SPLIT ── */
+    .arch-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+    @media (max-width: 600px) { .arch-split { grid-template-columns: 1fr; } }
+    .arch-col {
+      border-radius: 16px;
+      padding: 1.6rem 1.8rem;
+    }
+    .arch-col.sql { background: var(--card-lav); }
+    .arch-col.redis { background: var(--card-mint); }
+    .arch-col .arch-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: .4rem;
+    }
+    .arch-col .arch-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-bottom: .8rem;
+    }
+    .arch-col ul {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+    }
+    .arch-col ul li {
+      font-size: .82rem;
+      color: var(--on-surface-muted);
+      padding-left: 1rem;
+      position: relative;
+    }
+    .arch-col ul li::before { content: '—'; position: absolute; left: 0; color: var(--on-surface-faint); }
+    .arch-rule {
+      margin-top: 1.2rem;
+      padding: .75rem 1rem;
+      background: rgba(255,255,255,.55);
+      border-radius: 8px;
+      font-size: .8rem;
+      color: var(--on-surface);
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    /* ── INSIGHT GRID (analyst reasoning) ── */
+    .insight-section { margin-bottom: 5rem; }
+    .insight-section h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin-bottom: 2.5rem;
+      text-wrap: balance;
+    }
+    .insight-grid { display: flex; flex-direction: column; gap: 1rem; }
+    .insight-card {
+      background: var(--surface-high);
+      border-radius: 18px;
+      padding: 1.6rem 1.8rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.2rem;
+      align-items: start;
+      transition: transform .22s ease, box-shadow .22s ease;
+    }
+    .insight-card:hover { transform: translateY(-2px); box-shadow: 0 8px 60px rgba(52,50,45,.08); }
+    .insight-num {
+      font-family: 'Fraunces', serif;
+      font-size: 2.8rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--on-surface-faint);
+    }
+    .insight-finding {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: .06em;
+      color: var(--primary);
+      margin-bottom: .35rem;
+      text-transform: uppercase;
+    }
+    .insight-headline {
+      font-family: 'Fraunces', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-bottom: .45rem;
+      line-height: 1.3;
+    }
+    .insight-implication {
+      font-size: .83rem;
+      color: var(--on-surface-muted);
+      line-height: 1.7;
+    }
+
+    /* ── IMPACT TABLE (recommendations) ── */
+    .impact-section { margin-bottom: 5rem; }
+    .impact-section h2 { font-family:'Fraunces',serif; font-size:1.5rem; font-weight:700; color:var(--on-surface); margin-bottom:1.5rem; }
+    .impact-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 .5rem;
+    }
+    .impact-table thead tr th {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      font-weight: 400;
+      padding: .5rem 1.2rem;
+      text-align: left;
+    }
+    .impact-table tbody tr td {
+      padding: 1rem 1.2rem;
+      font-size: .83rem;
+      color: var(--on-surface);
+      background: var(--surface-high);
+      box-shadow: 0 2px 20px rgba(52,50,45,.04);
+      vertical-align: top;
+      line-height: 1.65;
+    }
+    .impact-table tbody tr td:first-child {
+      border-radius: 12px 0 0 12px;
+      font-weight: 600;
+      width: 28%;
+    }
+    .impact-table tbody tr td:nth-child(2) { width: 32%; }
+    .impact-table tbody tr td:last-child {
+      border-radius: 0 12px 12px 0;
+      color: var(--on-surface-muted);
+      font-size: .8rem;
+    }
+    .impact-val { font-family:'Fraunces',serif; font-weight:700; color:var(--primary); }
+
+    /* ── LEARNING CARD ── */
+    .learning-card {
+      background: var(--card-lav);
+      border-radius: 18px;
+      padding: 2rem 2.4rem;
+      margin-bottom: 5rem;
+    }
+    .learning-card p {
+      font-family: 'Fraunces', serif;
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--on-surface);
+      line-height: 1.65;
+    }
+
+    /* ── TECH STRIP ── */
+    .tech-strip { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 5rem; }
+    .tech-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .4rem 1rem;
+      background: var(--surface-high);
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .08em;
+      color: var(--on-surface-muted);
+      box-shadow: 0 2px 12px rgba(52,50,45,.06);
+    }
+
+    /* ── CREDIT ── */
+    .credit-card {
+      background: var(--surface-high);
+      border-radius: 18px;
+      padding: 1.8rem 2rem;
+      margin-bottom: 5rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+    }
+    .credit-names { font-size: .88rem; color: var(--on-surface-muted); line-height: 1.7; }
+    .credit-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      margin-top: 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .08em;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .credit-link:hover { color: var(--primary-dim); }
+
+    /* ── PAGE FOOTER NAV ── */
+    .page-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3rem 0 4rem;
+    }
+    .pfn-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .65rem 1.4rem;
+      border-radius: 9999px;
+      font-size: .78rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all .2s;
+    }
+    .pfn-ghost { background: transparent; color: var(--on-surface-muted); outline: 1px solid var(--ghost-border); }
+    .pfn-ghost:hover { color: var(--on-surface); background: var(--surface-container); }
+    .pfn-primary { background: var(--on-surface); color: var(--surface); }
+    .pfn-primary:hover { background: #2A2720; }
+
+    /* ── ANIMATION ── */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp .6s ease both; }
+    .delay-1 { animation-delay: .1s; }
+    .delay-2 { animation-delay: .2s; }
+    .delay-3 { animation-delay: .3s; }
+    .delay-4 { animation-delay: .4s; }
+
+    @media (max-width: 480px) { .hero-h1 { font-size: 2.4rem; } }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="top-nav">
+    <a href="projects-gallery.html" class="nav-back">← All Projects</a>
+    <span class="nav-title">Project 04 · BEMM459</span>
+  </nav>
+
+  <!-- ══════════════════════════════════════
+       SECTION 1, HERO
+       ══════════════════════════════════════ -->
+  <div class="hero-card fade-up">
+    <div class="cs-chip">Project 04 · BEMM459 · Group L · University of Exeter</div>
+    <h1 class="hero-h1">Two Databases,<br>One Business Rule:<br><em>Never Oversell.</em></h1>
+    <p class="hero-sub">FlashDeal, a polyglot persistence architecture that makes overselling structurally impossible under concurrent flash sale load.</p>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 1B, BUSINESS CONTEXT
+       ══════════════════════════════════════ -->
+  <div class="biz-context fade-up delay-1">
+    <span class="mono-label">The Business</span>
+    <div class="biz-context-grid">
+      <div class="biz-desc">
+        <h2>FlashDeal is a UK flash sale platform. The business model runs on scarcity.</h2>
+        <p>Partner brands offload excess inventory at 50–70% below RRP. Campaigns run for 24–48 hour windows with strictly limited quantities per listing. Revenue comes from margin on volume, and the model works precisely because scarcity is the product: a capped quantity combined with a closing countdown creates urgency that drives conversion at speed.</p>
+        <p>The problem is that "at speed" is literal. When a campaign goes live, thousands of concurrent buyers hit the checkout at the same moment. This is not random e-commerce traffic spread across a day. It is a <strong>defined, predictable load spike in the first 60 seconds</strong>, every time a campaign opens. That is the architectural problem this project was built to solve.</p>
+      </div>
+      <div class="biz-stats">
+        <div class="biz-stat-card">
+          <div class="biz-stat-label">Campaign window</div>
+          <div class="biz-stat-val">24–48h</div>
+          <div class="biz-stat-sub">Scarcity + deadline drives urgency</div>
+        </div>
+        <div class="biz-stat-card">
+          <div class="biz-stat-label">Discount depth</div>
+          <div class="biz-stat-val">50–70%</div>
+          <div class="biz-stat-sub">Below brand RRP</div>
+        </div>
+        <div class="biz-stat-card">
+          <div class="biz-stat-label">Critical window</div>
+          <div class="biz-stat-val">60 sec</div>
+          <div class="biz-stat-sub">First minute = peak concurrent load</div>
+        </div>
+      </div>
+    </div>
+    <div class="biz-tension">
+      <div class="biz-tension-icon">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="9" stroke="#775757" stroke-width="1.5"/>
+          <line x1="10" y1="6" x2="10" y2="11" stroke="#775757" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="10" cy="13.5" r="0.8" fill="#775757"/>
+        </svg>
+      </div>
+      <p>When a buyer receives a confirmed order email for stock that no longer exists, they file a chargeback, leave a negative review, and never return. At flash sale scale, with thousands of concurrent buyers in the first minute, this is not a corner case. It is the <strong>expected behaviour of a conventional SQL architecture under concurrent load</strong>. This project was designed to make it structurally impossible.</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 2, BRIEF
+       ══════════════════════════════════════ -->
+  <div class="brief-grid fade-up delay-1">
+    <div class="project-id">
+      <div class="mono-label">Project</div>
+      <div class="proj-num">No. 04</div>
+      <div class="meta-block">
+        <div class="meta-label">Module</div>
+        <div class="meta-val">BEMM459</div>
+        <div class="meta-sub">Database Technologies<br>for Business Analysis</div>
+      </div>
+      <div class="meta-block">
+        <div class="meta-label">Type</div>
+        <div class="meta-val">Group Project</div>
+        <div class="meta-sub">Group L · Exeter Business School</div>
+      </div>
+      <div class="meta-block">
+        <div class="meta-label">Platform modelled</div>
+        <div class="meta-val">FlashDeal</div>
+        <div class="meta-sub">UK flash sale e-commerce<br>(inspired by Veepee)</div>
+      </div>
+      <div class="disciplines">
+        <span class="disc-chip">SQL Server</span>
+        <span class="disc-chip mint">Redis</span>
+        <span class="disc-chip rose">Python</span>
+      </div>
+    </div>
+
+    <div class="brief-card">
+      <div class="mono-label">The Technical Problem</div>
+      <h2>Why a standard SQL architecture cannot solve this, no matter how well optimised.</h2>
+      <p>The failure mode is structural: two buyers simultaneously read the same stock count of "1 unit remaining", both pass the availability check, and both successfully place an order. SQL's <code>SELECT</code> then <code>UPDATE</code> is not atomic. There is a window between check and write where concurrent reads create phantom availability. No amount of indexing or query tuning closes that gap.</p>
+      <p>This is not a bug to be fixed in application logic. It is a property of how relational databases handle concurrent reads. Under normal e-commerce load, the race condition is rare enough to be a statistical edge case. Under flash sale load, with 3,000–10,000 concurrent buyers in 60 seconds, <strong>it becomes the default outcome</strong>.</p>
+      <p>The design challenge: make overselling <strong>structurally impossible at the data layer</strong>, not just handled by application-level retries.</p>
+
+      <div class="context-banner">
+        <div class="banner-text">
+          <strong>My contribution:</strong> RDBMS schema design (7 entities), Redis data flow design, and the polyglot architecture rationale. Python implementation developed collaboratively across the team.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 3, ARCHITECTURE + VISUAL
+       ══════════════════════════════════════ -->
+  <div class="visual-block fade-up delay-2">
+    <div class="block-header">
+      <div>
+        <h3>The Polyglot Architecture</h3>
+        <div class="block-sub">SQL Server (ACID) + Redis (BASE): each doing one job, neither doing the other's</div>
+      </div>
+      <div class="tech-pills-col">
+        <div class="tech-pill-v">🗄️ SQL Server 2022</div>
+        <div class="tech-pill-v">⚡ Redis (in-memory)</div>
+        <div class="tech-pill-v">🐍 Python + redis-py</div>
+      </div>
+    </div>
+
+    <!-- Image placeholder: ER Diagram -->
+    <div class="img-placeholder">
+      <img src="assets/project-4/Image 1.png" alt="Entity Relationship Diagram" loading="lazy">
+    </div>
+
+    <!-- Architecture split -->
+    <div class="arch-split">
+      <div class="arch-col sql">
+        <div class="arch-label">Layer 01: Permanent Record</div>
+        <div class="arch-title">SQL Server · ACID</div>
+        <ul>
+          <li>7-entity relational schema, 3NF-compliant</li>
+          <li>Buyers, Products, Campaigns, CampaignListings</li>
+          <li>Orders, LineItems, PaymentRecords</li>
+          <li>Source of truth for all confirmed transactions</li>
+          <li>Durable, auditable, compliance-ready</li>
+        </ul>
+        <div class="arch-rule">"SQL is Driven by Data: the relationships between entities."</div>
+      </div>
+      <div class="arch-col redis">
+        <div class="arch-label">Layer 02: Real-Time Control</div>
+        <div class="arch-title">Redis · BASE</div>
+        <ul>
+          <li>3 key types: stock, max-qty, buyer-limit</li>
+          <li><code>DECRBY</code>: atomic stock decrement (single operation)</li>
+          <li><code>WATCH / MULTI / EXEC</code>: optimistic locking</li>
+          <li>TTL auto-expires keys at campaign end</li>
+          <li>In-memory: microsecond latency under spike load</li>
+        </ul>
+        <div class="arch-rule">"Redis is Driven by Queries: 'How much stock remains right now?'"</div>
+      </div>
+    </div>
+
+    <!-- Redis Key Naming -->
+    <div class="mono-label" style="margin-top:1.5rem;">Redis Key Schema: 3 Key Types</div>
+    <div class="key-map">
+      <div class="key-row">
+        <span class="key-name">flash:stock:listing:{listing_id}</span>
+        <span class="key-desc"><strong>Remaining quantity</strong> for a specific campaign listing. Decremented atomically on each purchase.</span>
+      </div>
+      <div class="key-row">
+        <span class="key-name">flash:maxqty:listing:{listing_id}</span>
+        <span class="key-desc"><strong>Maximum units per buyer</strong> for this listing. Loaded from SQL at campaign start.</span>
+      </div>
+      <div class="key-row">
+        <span class="key-name">flash:limit:buyer:{buyer_id}:listing:{listing_id}</span>
+        <span class="key-desc"><strong>Units already purchased</strong> by this buyer for this listing. Prevents limit bypass.</span>
+      </div>
+    </div>
+
+    <!-- Image placeholder: Data flow -->
+    <div class="img-placeholder" style="margin-top:1.5rem;">
+      <img src="assets/project-4/image 2.png" alt="3-Phase Data Flow Diagram" loading="lazy">
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 4, PROCESS + OUTCOMES
+       ══════════════════════════════════════ -->
+  <div class="process-outcomes fade-up delay-2">
+    <div class="process-col">
+      <div class="mono-label">The Analyst's Thinking</div>
+      <h2>Mapping business risk to data architecture decisions.</h2>
+
+      <div class="process-step">
+        <span class="step-num">01</span>
+        <div class="step-content">
+          <h4>Identify the failure mode, not the technology</h4>
+          <p>The starting point was not "which database?" but "what exact sequence of operations causes overselling?" A concurrent SELECT→UPDATE in SQL creates a read/write gap. The architecture decision followed from diagnosing that gap precisely.</p>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <span class="step-num">02</span>
+        <div class="step-content">
+          <h4>Design the relational schema for permanence</h4>
+          <p>7 entities defined from first principles. Normalised from UNF → 1NF → 2NF → 3NF, documenting each anomaly resolved: a buyer's address updating across every order row (update anomaly), products not registerable before campaigns exist (insertion anomaly), deleted orders destroying buyer records (deletion anomaly).</p>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <span class="step-num">03</span>
+        <div class="step-content">
+          <h4>Decouple the operational layer</h4>
+          <p>Redis handles one specific query: "how much stock remains right now?" Separating this from the relational model removes the read/write race condition entirely. Redis DECRBY is atomic by design, one command, no intermediate state.</p>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <span class="step-num">04</span>
+        <div class="step-content">
+          <h4>Apply WATCH/MULTI/EXEC for optimistic locking</h4>
+          <p>Even Redis needs protection against race conditions at application level. WATCH monitors the stock key, if another buyer modifies it between check and transaction, EXEC fails and the purchase retries. This is optimistic locking without explicit locks.</p>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <span class="step-num">05</span>
+        <div class="step-content">
+          <h4>Design the lifecycle: TTL → sync → audit</h4>
+          <p>TTL on Redis keys ensures self-cleanup when campaigns end. sync_to_SQL() writes final stock states back to SQL. The permanent record in SQL satisfies legal and compliance requirements regardless of Redis restarts.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="outcomes-col">
+      <div class="mono-label">Key Outcomes</div>
+      <div class="outcome-card">
+        <div>
+          <div class="outcome-val text-val">Zero</div>
+          <div class="outcome-label">Zero Overselling, by design</div>
+        </div>
+        <div class="outcome-icon">🚫</div>
+      </div>
+      <div class="outcome-card">
+        <div>
+          <div class="outcome-val">7</div>
+          <div class="outcome-label">Entities, 3NF-compliant</div>
+        </div>
+        <div class="outcome-icon">🗄️</div>
+      </div>
+      <div class="outcome-card">
+        <div>
+          <div class="outcome-val">3</div>
+          <div class="outcome-label">Redis key types</div>
+        </div>
+        <div class="outcome-icon">⚡</div>
+      </div>
+      <div class="outcome-card">
+        <div>
+          <div class="outcome-val text-val">ACID + BASE</div>
+          <div class="outcome-label">Dual consistency model</div>
+        </div>
+        <div class="outcome-icon">🔐</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 5A, SQL SCHEMA CODE
+       ══════════════════════════════════════ -->
+  <div class="code-section fade-up delay-3">
+    <div class="mono-label">Data Structure: Relational Layer</div>
+    <h2>SQL Server Schema: CampaignListings, the pivot table</h2>
+    <p class="code-sub">CampaignListings is the architectural centre of the flash sale system. It connects a Campaign to a Product with a flash price, an allocated quantity, and a per-buyer limit. It is the table that Redis mirrors at campaign start and writes back to at campaign end.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <div class="code-dot cd-red"></div>
+        <div class="code-dot cd-yellow"></div>
+        <div class="code-dot cd-green"></div>
+        <span class="code-filename">SQL/DDL.sql: CampaignListings + Orders</span>
+      </div>
+      <pre><span class="tok-cm">-- ── CampaignListings: the flash sale product catalogue per campaign</span>
+<span class="tok-cm">-- Connects Campaign → Product with flash pricing and stock control</span>
+<span class="tok-kw">CREATE TABLE</span> [dbo].[campaignlistings] (
+    [ListingID]      <span class="tok-cls">INT</span>             <span class="tok-kw">IDENTITY</span>(<span class="tok-num">1</span>,<span class="tok-num">1</span>) <span class="tok-kw">NOT NULL</span>,
+    [CampaignID]     <span class="tok-cls">INT</span>             <span class="tok-kw">NOT NULL</span>,   <span class="tok-cm">-- FK → campaigns</span>
+    [ProductID]      <span class="tok-cls">INT</span>             <span class="tok-kw">NOT NULL</span>,   <span class="tok-cm">-- FK → products</span>
+    [FlashPrice]     <span class="tok-cls">DECIMAL</span>(<span class="tok-num">12</span>,<span class="tok-num">2</span>)  <span class="tok-kw">NOT NULL</span>,   <span class="tok-cm">-- discounted sale price</span>
+    [DiscountPct]    <span class="tok-cls">DECIMAL</span>(<span class="tok-num">5</span>,<span class="tok-num">2</span>),               <span class="tok-cm">-- e.g. 50.00 = 50% off</span>
+    [AllocatedQty]   <span class="tok-cls">INT</span>             <span class="tok-kw">DEFAULT</span> <span class="tok-num">0</span>,  <span class="tok-cm">-- total stock committed</span>
+    [SoldQty]        <span class="tok-cls">INT</span>             <span class="tok-kw">DEFAULT</span> <span class="tok-num">0</span>,  <span class="tok-cm">-- units confirmed sold</span>
+    [RemainingQty]   <span class="tok-cls">INT</span>             <span class="tok-kw">DEFAULT</span> <span class="tok-num">0</span>,  <span class="tok-cm">-- ← Redis mirrors this live</span>
+    [MaxQtyPerBuyer] <span class="tok-cls">INT</span>             <span class="tok-kw">DEFAULT</span> <span class="tok-num">1</span>,  <span class="tok-cm">-- ← Redis enforces this</span>
+    [IsActive]       <span class="tok-cls">BIT</span>             <span class="tok-kw">DEFAULT</span> <span class="tok-num">1</span>,
+    <span class="tok-kw">CONSTRAINT</span> [PK_campaignlistings] <span class="tok-kw">PRIMARY KEY</span> ([ListingID]),
+    <span class="tok-kw">CONSTRAINT</span> [FK_listings_campaign] <span class="tok-kw">FOREIGN KEY</span> ([CampaignID])
+        <span class="tok-kw">REFERENCES</span> [dbo].[campaigns] ([CampaignID]),
+    <span class="tok-kw">CONSTRAINT</span> [FK_listings_product]  <span class="tok-kw">FOREIGN KEY</span> ([ProductID])
+        <span class="tok-kw">REFERENCES</span> [dbo].[products] ([ProductID])
+);
+
+<span class="tok-cm">-- ── Orders: permanent transactional record (SQL's job — not Redis)</span>
+<span class="tok-kw">CREATE TABLE</span> [dbo].[orders] (
+    [OrderID]       <span class="tok-cls">INT</span>             <span class="tok-kw">IDENTITY</span>(<span class="tok-num">1</span>,<span class="tok-num">1</span>) <span class="tok-kw">NOT NULL</span>,
+    [BuyerID]       <span class="tok-cls">INT</span>             <span class="tok-kw">NOT NULL</span>,
+    [OrderRef]      <span class="tok-cls">VARCHAR</span>(<span class="tok-num">30</span>)     <span class="tok-kw">NOT NULL</span>,
+    [TotalAmount]   <span class="tok-cls">DECIMAL</span>(<span class="tok-num">12</span>,<span class="tok-num">2</span>)  <span class="tok-kw">NOT NULL</span>,
+    [Status]        <span class="tok-cls">VARCHAR</span>(<span class="tok-num">20</span>)     <span class="tok-kw">DEFAULT</span> <span class="tok-str">'Pending'</span>,
+    [ConfirmedAt]   <span class="tok-cls">DATETIME</span>        <span class="tok-kw">NULL</span>,
+    <span class="tok-kw">CONSTRAINT</span> [PK_orders]      <span class="tok-kw">PRIMARY KEY</span> ([OrderID]),
+    <span class="tok-kw">CONSTRAINT</span> [UQ_orders_ref]  <span class="tok-kw">UNIQUE</span> ([OrderRef]),
+    <span class="tok-kw">CONSTRAINT</span> [FK_orders_buyer] <span class="tok-kw">FOREIGN KEY</span> ([BuyerID])
+        <span class="tok-kw">REFERENCES</span> [dbo].[Buyer] ([BuyerID])
+);</pre>
+    </div>
+
+    <!-- Code annotation -->
+    <div class="code-wrap" style="margin-bottom:0;">
+      <div class="code-annotation">
+        <p>↑ RemainingQty and MaxQtyPerBuyer are the two fields Redis reads on campaign start and writes back at campaign end. SQL holds the ground truth; Redis holds the live operational state.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 5B, REDIS IMPLEMENTATION CODE
+       ══════════════════════════════════════ -->
+  <div class="code-section fade-up delay-3" style="margin-top:4rem;">
+    <div class="mono-label">Data Structure: Real-Time Layer</div>
+    <h2>Redis Implementation: Load, Transact, Sync</h2>
+    <p class="code-sub">Three functions define the lifecycle of a flash sale campaign in Redis. Each maps directly to a commercial requirement: initialise stock before the campaign opens, handle concurrent purchases atomically during the sale, write final stock back to SQL when it ends.</p>
+
+    <!-- Phase 1: Load -->
+    <div class="code-wrap">
+      <div class="code-bar">
+        <div class="code-dot cd-red"></div>
+        <div class="code-dot cd-yellow"></div>
+        <div class="code-dot cd-green"></div>
+        <span class="code-filename">NoSQL/redis.ipynb · Phase 1: SQL → Redis (campaign start)</span>
+      </div>
+      <pre><span class="tok-kw">def</span> <span class="tok-fn">load_stock_to_redis</span>():
+    <span class="tok-cm">"""Phase 1: Pull active listings from SQL → set Redis keys with TTL."""</span>
+    cursor.<span class="tok-fn">execute</span>(<span class="tok-str">"""
+        SELECT cl.ListingID, cl.RemainingQty, cl.MaxQtyPerBuyer,
+               c.SaleDate, c.EndTime
+        FROM dbo.campaignlistings cl
+        JOIN dbo.campaigns c ON cl.CampaignID = c.CampaignID
+        WHERE cl.IsActive = 1
+    """</span>)
+    <span class="tok-kw">with</span> r.<span class="tok-fn">pipeline</span>() <span class="tok-kw">as</span> pipe:           <span class="tok-cm"># pipeline batches commands</span>
+        <span class="tok-kw">for</span> row <span class="tok-kw">in</span> cursor.<span class="tok-fn">fetchall</span>():
+            stock_key = <span class="tok-fn">f</span><span class="tok-str">"flash:stock:listing:{row.ListingID}"</span>
+            maxqty_key = <span class="tok-fn">f</span><span class="tok-str">"flash:maxqty:listing:{row.ListingID}"</span>
+
+            pipe.<span class="tok-fn">set</span>(stock_key,  row.RemainingQty)
+            pipe.<span class="tok-fn">set</span>(maxqty_key, row.MaxQtyPerBuyer)
+
+            <span class="tok-cm"># TTL = seconds until campaign ends → keys auto-expire</span>
+            end_dt = <span class="tok-fn">datetime</span>(row.SaleDate.year, row.SaleDate.month,
+                              row.SaleDate.day,  row.EndTime.hour,
+                              row.EndTime.minute, row.EndTime.second)
+            ttl = <span class="tok-fn">int</span>((end_dt - datetime.<span class="tok-fn">now</span>()).<span class="tok-fn">total_seconds</span>())
+
+            <span class="tok-kw">if</span> ttl <span class="tok-op">&gt;</span> <span class="tok-num">0</span>:
+                pipe.<span class="tok-fn">expire</span>(stock_key,  ttl)   <span class="tok-cm"># self-clean at campaign end</span>
+                pipe.<span class="tok-fn">expire</span>(maxqty_key, ttl)
+        pipe.<span class="tok-fn">execute</span>()                       <span class="tok-cm"># flush all commands atomically</span></pre>
+    </div>
+
+    <!-- Phase 2: Purchase -->
+    <div class="code-wrap">
+      <div class="code-bar">
+        <div class="code-dot cd-red"></div>
+        <div class="code-dot cd-yellow"></div>
+        <div class="code-dot cd-green"></div>
+        <span class="code-filename">NoSQL/redis.ipynb · Phase 2: Atomic purchase (WATCH / MULTI / EXEC)</span>
+      </div>
+      <pre><span class="tok-kw">def</span> <span class="tok-fn">purchase_item</span>(listing_id, buyer_id, quantity<span class="tok-op">=</span><span class="tok-num">1</span>):
+    <span class="tok-cm">"""Phase 2: Atomic purchase with optimistic locking — no overselling possible."""</span>
+    stock_key = <span class="tok-fn">f</span><span class="tok-str">"flash:stock:listing:{listing_id}"</span>
+    maxqty_key = <span class="tok-fn">f</span><span class="tok-str">"flash:maxqty:listing:{listing_id}"</span>
+    limit_key  = <span class="tok-fn">f</span><span class="tok-str">"flash:limit:buyer:{buyer_id}:listing:{listing_id}"</span>
+
+    <span class="tok-kw">with</span> r.<span class="tok-fn">pipeline</span>() <span class="tok-kw">as</span> pipe:
+        <span class="tok-kw">while True</span>:
+            <span class="tok-kw">try</span>:
+                pipe.<span class="tok-fn">watch</span>(stock_key)      <span class="tok-cm"># ← WATCH: flag this key for monitoring</span>
+
+                current_stock = r.<span class="tok-fn">get</span>(stock_key)
+                <span class="tok-kw">if</span> current_stock <span class="tok-kw">is None</span>:
+                    <span class="tok-kw">return False</span>           <span class="tok-cm"># listing not active in Redis</span>
+                <span class="tok-kw">if</span> <span class="tok-fn">int</span>(current_stock) <span class="tok-op">&lt;</span> quantity:
+                    <span class="tok-kw">return False</span>           <span class="tok-cm"># not enough stock</span>
+                <span class="tok-kw">if</span> <span class="tok-fn">int</span>(r.<span class="tok-fn">get</span>(limit_key) <span class="tok-kw">or</span> <span class="tok-num">0</span>) <span class="tok-op">+</span> quantity <span class="tok-op">&gt;</span> <span class="tok-fn">int</span>(r.<span class="tok-fn">get</span>(maxqty_key) <span class="tok-kw">or</span> <span class="tok-num">1</span>):
+                    <span class="tok-kw">return False</span>           <span class="tok-cm"># buyer purchase limit exceeded</span>
+
+                pipe.<span class="tok-fn">multi</span>()               <span class="tok-cm"># ← MULTI: begin queuing commands</span>
+                pipe.<span class="tok-fn">decrby</span>(stock_key, quantity)   <span class="tok-cm"># atomically decrement stock</span>
+                pipe.<span class="tok-fn">incrby</span>(limit_key, quantity)   <span class="tok-cm"># track buyer's running total</span>
+                pipe.<span class="tok-fn">execute</span>()              <span class="tok-cm"># ← EXEC: run all or abort if WatchError</span>
+                <span class="tok-kw">break</span>
+
+            <span class="tok-kw">except</span> redis.<span class="tok-cls">WatchError</span>:
+                <span class="tok-kw">continue</span>                   <span class="tok-cm"># stock modified by another buyer → retry</span>
+
+    <span class="tok-kw">return True</span></pre>
+      <div class="code-annotation">
+        <p>WATCH monitors stock_key between read and write. If another concurrent buyer modifies it, EXEC raises WatchError and the loop retries from fresh stock data. This is optimistic locking, no explicit locks, no blocked threads.</p>
+      </div>
+    </div>
+
+    <!-- Phase 3: Sync -->
+    <div class="code-wrap">
+      <div class="code-bar">
+        <div class="code-dot cd-red"></div>
+        <div class="code-dot cd-yellow"></div>
+        <div class="code-dot cd-green"></div>
+        <span class="code-filename">NoSQL/redis.ipynb · Phase 3: Redis → SQL (campaign close)</span>
+      </div>
+      <pre><span class="tok-kw">def</span> <span class="tok-fn">sync_to_SQL</span>(campaign_id<span class="tok-op">=</span><span class="tok-kw">None</span>):
+    <span class="tok-cm">"""Phase 3: Write final Redis stock back to SQL. Mark campaign Ended."""</span>
+    keys = r.<span class="tok-fn">keys</span>(<span class="tok-str">"flash:stock:listing:*"</span>)   <span class="tok-cm"># find all active stock keys</span>
+    <span class="tok-kw">for</span> key <span class="tok-kw">in</span> keys:
+        listing_id = key.<span class="tok-fn">split</span>(<span class="tok-str">":"</span>)[<span class="tok-op">-</span><span class="tok-num">1</span>]
+        stock = <span class="tok-fn">int</span>(r.<span class="tok-fn">get</span>(key))
+        cursor.<span class="tok-fn">execute</span>(
+            <span class="tok-str">"UPDATE campaignlistings SET RemainingQty = ? WHERE ListingID = ?"</span>,
+            stock, listing_id
+        )
+    <span class="tok-kw">if</span> campaign_id:
+        cursor.<span class="tok-fn">execute</span>(
+            <span class="tok-str">"UPDATE dbo.campaigns SET Status='Ended' WHERE CampaignID=?"</span>,
+            campaign_id
+        )
+    conn.<span class="tok-fn">commit</span>()    <span class="tok-cm"># SQL = permanent record; Redis = operational scratch space</span></pre>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 5C, NORMALISATION INSIGHT
+       ══════════════════════════════════════ -->
+  <div class="insight-section fade-up delay-3">
+    <div class="mono-label">Analyst Reasoning</div>
+    <h2>Why every architecture decision maps to a commercial risk.</h2>
+
+    <div class="insight-grid">
+      <div class="insight-card">
+        <div class="insight-num">01</div>
+        <div class="insight-body">
+          <div class="insight-finding">Redis DECRBY: why not MongoDB?</div>
+          <div class="insight-headline">Atomic operations are not optional under concurrent load</div>
+          <div class="insight-implication">MongoDB requires multi-step conditional operations to manage stock deductions, a read, a conditional check, then a write. That is three separate operations with race condition windows between each. Redis DECRBY does the same thing in a single atomic command. Under 10,000 concurrent users, the difference is not theoretical, it is the difference between a system that works and one that oversells.</div>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-num">02</div>
+        <div class="insight-body">
+          <div class="insight-finding">TTL: why it matters operationally</div>
+          <div class="insight-headline">Campaigns end. Keys without TTL accumulate silently.</div>
+          <div class="insight-implication">Without TTL, every completed campaign leaves stale stock keys in Redis, requiring manual cleanup scripts, cron jobs, or eventual memory exhaustion. TTL converts a recurring operational task into an automatic property of the key. At campaign scale (dozens per week), this is not a convenience feature, it is the difference between a system that operates reliably and one that degrades over time.</div>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-num">03</div>
+        <div class="insight-body">
+          <div class="insight-finding">3NF: a commercial requirement, not an academic exercise</div>
+          <div class="insight-headline">Data anomalies are business errors at transaction scale</div>
+          <div class="insight-implication">An unnormalised schema created three categories of hidden risk: changing a buyer's shipping address required updating every order row (update anomaly, miss one and the data diverges); products could not be registered before a campaign existed (insertion anomaly, blocks catalogue management); deleting a completed order could silently delete the buyer record (deletion anomaly, destroys audit history). 3NF eliminates all three. For an e-commerce platform processing thousands of orders per campaign, these are not edge cases, they are guaranteed to occur.</div>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-num">04</div>
+        <div class="insight-body">
+          <div class="insight-finding">SQL as system of record: why Redis cannot replace it</div>
+          <div class="insight-headline">Redis is volatile. Confirmed orders must survive a server restart.</div>
+          <div class="insight-implication">Redis is an in-memory store, data persists only as long as the process runs (unless persistence is explicitly configured). If the Redis server restarts mid-campaign, all stock counts and buyer purchase history are lost. SQL is the permanent system of record: every confirmed order is committed durably, with a foreign key chain from Buyer → Order → LineItems → PaymentRecords. The architecture is designed so Redis can be wiped and rebuilt from SQL at any point, that is the correct dependency direction.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 6, BUSINESS RECOMMENDATIONS
+       ══════════════════════════════════════ -->
+  <div class="impact-section fade-up delay-4">
+    <div class="mono-label">Recommendations for the Business</div>
+    <h2>From prototype to production: four decisions that scale.</h2>
+
+    <table class="impact-table">
+      <thead>
+        <tr>
+          <th>Decision</th>
+          <th>Business Problem Solved</th>
+          <th>Commercial Consequence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Use managed Redis with persistence enabled (e.g. AWS ElastiCache RDB snapshots)</td>
+          <td>Redis data loss on server restart. The prototype assumes a local Redis instance, production needs durability guarantees.</td>
+          <td>Eliminates the volatility risk without changing the architecture. Redis still handles real-time ops; RDB snapshots ensure recovery on failure. Stock counts survive infrastructure events.</td>
+        </tr>
+        <tr>
+          <td>Expose buyer purchase limit in the UI via the <code>flash:limit:buyer:{id}:listing:{id}</code> key</td>
+          <td>Buyers currently do not see their remaining purchase allowance until they hit the limit and receive an error, a poor experience that generates support tickets.</td>
+          <td>Surface remaining allowance in real time from Redis (microsecond reads). Reduces checkout friction, lowers support volume, and increases conversion by setting expectations before the attempt fails.</td>
+        </tr>
+        <tr>
+          <td>Extend <code>sync_to_SQL()</code> to capture sell-through rate per campaign</td>
+          <td>The current sync writes final RemainingQty back to SQL but does not calculate campaign-level performance metrics (units sold / units allocated × 100).</td>
+          <td>Creates a built-in campaign analytics pipeline at zero additional cost. Sell-through rate per product informs future flash pricing and allocation decisions, over time, this data becomes the pricing intelligence layer.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TECH STRIP -->
+  <div class="mono-label fade-up delay-4">Tools Used</div>
+  <div class="tech-strip fade-up delay-4">
+    <span class="tech-tag">SQL Server 2022</span>
+    <span class="tech-tag">Redis 7</span>
+    <span class="tech-tag">Python 3 · redis-py</span>
+    <span class="tech-tag">Jupyter Notebook</span>
+    <span class="tech-tag">T-SQL DDL / DML</span>
+    <span class="tech-tag">Database Normalisation (UNF → 3NF)</span>
+    <span class="tech-tag">ER Diagram Design</span>
+    <span class="tech-tag">ACID / BASE Principles</span>
+    <span class="tech-tag">Optimistic Locking (WATCH/MULTI/EXEC)</span>
+  </div>
+
+  <!-- CREDIT -->
+  <div class="credit-card fade-up delay-4">
+    <div class="mono-label">Project Team</div>
+    <div class="credit-names">
+      Group L, BEMM459 Database Technologies for Business Analysis · University of Exeter Business School · 2026<br>
+      <strong>My contribution:</strong> RDBMS schema design · Redis data flow design · Polyglot architecture documentation. Python implementation: collaborative (Group L).
+    </div>
+    <a href="https://github.com/UniversityExeterBusinessSchool/bemm459-group-assignment-group-l" class="credit-link" target="_blank" rel="noopener">
+      GitHub Repository: SQL DDL + Redis Notebook →
+    </a>
+  </div>
+
+  <!-- FOOTER NAV -->
+  <nav class="page-footer-nav fade-up">
+    <a href="projects-gallery.html" class="pfn-btn pfn-ghost">← All Projects</a>
+  </nav>
+
+  <script>
+    // Animate bars into view
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.animationPlayState = 'running';
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-up').forEach(el => {
+      el.style.animationPlayState = 'paused';
+      observer.observe(el);
+    });
+    // Run immediately visible elements
+    document.querySelectorAll('.fade-up').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight) el.style.animationPlayState = 'running';
+    });
+  </script>
+
+</body>
+</html>

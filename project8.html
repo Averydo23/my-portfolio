@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DataSensei: AI Learning Coach | Avery Do</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Sora:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface:           #FEF8F3;
+      --surface-low:       #F8F3ED;
+      --surface-container: #F2EDE8;
+      --surface-high:      #FFFFFF;
+      --on-surface:        #34322D;
+      --on-surface-muted:  #8A8480;
+      --on-surface-faint:  #B6B1AA;
+      --ghost-border:      rgba(182, 177, 170, 0.15);
+      --card-lav:          #D8D0F0;
+      --card-mint:         #C6E8D4;
+      --card-sky:          #C4DCEE;
+      --card-yellow:       #F5E6C0;
+      --card-rose:         #F2C8C8;
+      --lav-deep:          #6B52C8;
+      --lav-text:          #3A2080;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ── NAV ── */
+    .top-nav {
+      max-width: 900px; margin: 0 auto;
+      padding: 2rem 2rem 0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-back {
+      font-family: 'DM Mono', monospace; font-size: .68rem;
+      letter-spacing: .1em; color: var(--on-surface-muted);
+      text-decoration: none; display: inline-flex; align-items: center; gap: .4rem;
+      transition: color .2s;
+    }
+    .nav-back:hover { color: var(--on-surface); }
+    .nav-title {
+      font-family: 'DM Mono', monospace; font-size: .65rem;
+      letter-spacing: .12em; text-transform: uppercase; color: var(--on-surface-muted);
+    }
+
+    /* ── WRAP ── */
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 2.5rem 2rem 6rem; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-up { animation: fadeUp .6s ease both; }
+    .delay-1 { animation-delay: .1s; }
+    .delay-2 { animation-delay: .2s; }
+    .delay-3 { animation-delay: .3s; }
+    .delay-4 { animation-delay: .4s; }
+
+    /* ── HERO CARD ── */
+    .hero-card {
+      background: var(--card-lav);
+      border-radius: 28px;
+      padding: 3.5rem 3rem 3rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+    }
+    .hero-card::after {
+      content: '';
+      position: absolute; bottom: -80px; right: 80px;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.1);
+    }
+    .cs-chip {
+      display: inline-block;
+      padding: .28rem .9rem;
+      background: rgba(255,255,255,.55);
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--lav-text);
+      margin-bottom: 1.6rem;
+    }
+    .hero-h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 900; line-height: 1.06;
+      letter-spacing: -.03em; color: var(--on-surface);
+      margin-bottom: 1.2rem; position: relative; z-index: 1;
+    }
+    .hero-h1 em { font-style: italic; color: var(--lav-text); }
+    .hero-sub {
+      font-size: .92rem; color: #2A1A5E;
+      max-width: 560px; line-height: 1.8;
+      position: relative; z-index: 1;
+    }
+
+    /* ── MONO LABEL ── */
+    .mono-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--on-surface-muted);
+      margin-bottom: .6rem; display: block;
+    }
+
+    /* ── BRIEF GRID ── */
+    .brief-grid {
+      display: grid; grid-template-columns: 220px 1fr;
+      gap: 1.5rem; margin-bottom: 4rem; align-items: start;
+    }
+    .project-id { display: flex; flex-direction: column; gap: 1.4rem; }
+    .proj-num {
+      font-family: 'Fraunces', serif; font-size: 3.5rem;
+      font-weight: 900; line-height: 1; color: var(--on-surface);
+      letter-spacing: -.03em;
+    }
+    .meta-block { display: flex; flex-direction: column; gap: .15rem; }
+    .meta-label {
+      font-family: 'DM Mono', monospace; font-size: .55rem;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--on-surface-faint);
+    }
+    .meta-val { font-weight: 600; font-size: .88rem; color: var(--on-surface); }
+    .meta-sub { font-size: .75rem; color: var(--on-surface-muted); line-height: 1.5; }
+    .meta-link {
+      font-size: .75rem; color: var(--lav-deep); text-decoration: none;
+      font-family: 'DM Mono', monospace; letter-spacing: .04em;
+    }
+    .meta-link:hover { text-decoration: underline; }
+    .disciplines { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .disc-chip {
+      padding: .2rem .65rem; border-radius: 9999px;
+      font-family: 'DM Mono', monospace; font-size: .55rem;
+      letter-spacing: .04em; background: var(--card-lav); color: var(--lav-text);
+    }
+    .disc-chip.mint { background: var(--card-mint); color: #1A5C42; }
+    .disc-chip.sky  { background: var(--card-sky);  color: #1A4A6A; }
+    .disc-chip.yellow { background: var(--card-yellow); color: #7A5A1A; }
+
+    /* Brief card */
+    .brief-card {
+      background: var(--surface-high);
+      border-radius: 20px; padding: 2rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+    }
+    .brief-card h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+      font-weight: 700; line-height: 1.25;
+      color: var(--on-surface); margin-bottom: 1rem;
+    }
+    .brief-card p {
+      font-size: .88rem; color: var(--on-surface-muted);
+      line-height: 1.85; margin-bottom: .8rem;
+    }
+    .brief-card p:last-child { margin-bottom: 0; }
+    .context-banner {
+      margin-top: 1.4rem;
+      background: rgba(216,208,240,.35);
+      border-left: 3px solid var(--lav-deep);
+      border-radius: 0 12px 12px 0;
+      padding: .9rem 1.1rem;
+    }
+    .banner-text { font-size: .8rem; color: var(--lav-text); line-height: 1.7; }
+
+    /* ── FLOW SECTION (shared card style) ── */
+    .flow-section {
+      background: var(--surface-high);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+      margin-bottom: 4rem;
+    }
+    .flow-header {
+      margin-bottom: 2rem;
+    }
+    .flow-header h3 {
+      font-family: 'Fraunces', serif; font-size: 1.65rem;
+      font-weight: 700; color: var(--on-surface);
+      margin-bottom: .4rem;
+    }
+    .flow-header .flow-sub {
+      font-size: .88rem; color: var(--on-surface-muted);
+      line-height: 1.8;
+    }
+    .tech-pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+    .tech-pill {
+      padding: .22rem .7rem; border-radius: 9999px;
+      font-family: 'DM Mono', monospace; font-size: .57rem;
+      letter-spacing: .04em;
+      background: var(--surface-container); color: var(--on-surface-muted);
+    }
+
+    /* ── SCREEN FRAMES ROW (desktop/tablet mockup) ── */
+    .desktop-mockup-row {
+      display: flex; gap: 2rem; overflow-x: auto;
+      padding-bottom: 2rem; margin: 2rem -2.5rem 0;
+      padding-left: 2.5rem; padding-right: 2.5rem;
+      scrollbar-width: none;
+    }
+    .desktop-mockup-row::-webkit-scrollbar { display: none; }
+
+    .screen-col {
+      flex: 0 0 400px; display: flex; flex-direction: column; gap: 1.2rem;
+      position: relative;
+    }
+    .screen-wrapper {
+      display: flex; flex-direction: column;
+      align-items: center; gap: .75rem;
+    }
+    .screen-num-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--card-lav); color: var(--lav-text);
+      font-family: 'DM Mono', monospace; font-size: .6rem;
+      font-weight: 600; margin-bottom: .2rem;
+    }
+    .screen-label-top {
+      font-family: 'DM Mono', monospace; font-size: .56rem;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--on-surface-faint); text-align: center;
+    }
+    .screen-frame {
+      width: 100%; height: 280px;
+      border-radius: 12px;
+      border: 2px solid var(--on-surface);
+      background: var(--surface-container);
+      position: relative; overflow: hidden;
+      box-shadow: 0 6px 24px rgba(52,50,45,.12);
+    }
+    /* Browser chrome bar */
+    .screen-frame::before {
+      content: '● ● ●';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 20px; background: rgba(52,50,45,.06);
+      border-bottom: 1px solid rgba(52,50,45,.08);
+      font-size: 5px; letter-spacing: 2px;
+      display: flex; align-items: center;
+      padding: 0 8px; color: rgba(52,50,45,.3);
+      z-index: 2;
+    }
+    .screen-inner {
+      position: absolute; inset: 20px 0 0;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .screen-inner img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: top;
+    }
+    .screen-inner.placeholder {
+      gap: .4rem; padding: 1rem;
+      border: 1.5px dashed rgba(216,208,240,.8);
+      margin: 4px; border-radius: 6px;
+      width: calc(100% - 8px); height: calc(100% - 8px);
+    }
+    .ph-screen-icon { font-size: 1.2rem; opacity: .45; }
+    .ph-screen-label {
+      font-family: 'DM Mono', monospace; font-size: .52rem;
+      letter-spacing: .06em; text-transform: uppercase;
+      color: var(--on-surface-faint); text-align: center; line-height: 1.5;
+    }
+    .flow-arrow {
+      display: flex; align-items: center;
+      padding: 0 .35rem; padding-top: 48px;
+      color: var(--on-surface-faint); font-size: .8rem; flex-shrink: 0;
+    }
+    .screen-caption {
+      font-size: .7rem; color: var(--on-surface-muted);
+      text-align: center; max-width: 180px; line-height: 1.5;
+    }
+
+    /* ── MODE CARDS GRID ── */
+    .modes-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: .75rem; margin-top: 1.5rem;
+    }
+    .mode-card {
+      background: var(--surface-container);
+      border-radius: 14px; padding: 1rem 1.1rem;
+    }
+    .mode-icon { font-size: 1.2rem; margin-bottom: .4rem; }
+    .mode-name {
+      font-family: 'DM Mono', monospace; font-size: .62rem;
+      letter-spacing: .06em; text-transform: uppercase;
+      color: var(--lav-text); font-weight: 600; margin-bottom: .2rem;
+    }
+    .mode-desc { font-size: .72rem; color: var(--on-surface-muted); line-height: 1.5; }
+
+    /* ── FILE TYPES ── */
+    .filetypes-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: .6rem; margin-top: 1rem;
+    }
+
+    .filetype-card {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 10px; padding: .7rem .9rem;
+      text-align: center;
+    }
+    .filetype-ext {
+      font-family: 'DM Mono', monospace; font-size: .7rem;
+      color: #D8D0F0; letter-spacing: .05em; font-weight: 600;
+      margin-bottom: .2rem;
+    }
+    .filetype-desc { font-size: .62rem; color: rgba(255,255,255,.35); line-height: 1.3; }
+
+    /* ── ARCH DIAGRAM (dark) ── */
+    .arch-diagram {
+      background: #1C1917; border-radius: 16px;
+      padding: 1.8rem; margin-top: 1.5rem;
+    }
+    .arch-row {
+      display: flex; align-items: center; gap: .6rem;
+      justify-content: center; flex-wrap: wrap;
+    }
+    .arch-node {
+      display: flex; flex-direction: column; align-items: center;
+      gap: .35rem; padding: .8rem 1rem;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 12px; min-width: 100px; text-align: center;
+    }
+    .arch-node-icon { font-size: 1.3rem; }
+    .arch-node-name {
+      font-family: 'DM Mono', monospace; font-size: .58rem;
+      letter-spacing: .06em; color: #D8D0F0; text-transform: uppercase;
+    }
+    .arch-node-sub { font-size: .62rem; color: rgba(255,255,255,.35); line-height: 1.3; }
+    .arch-arrow { color: rgba(255,255,255,.3); font-size: .9rem; flex-shrink: 0; }
+    .arch-node.highlight {
+      border-color: rgba(216,208,240,.4);
+      background: rgba(216,208,240,.08);
+    }
+    .arch-node.highlight .arch-node-name { color: #C8B8FF; }
+
+    /* ── PROCESS + OUTCOMES ── */
+    .process-outcomes {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1.5rem; margin-bottom: 4rem; align-items: start;
+    }
+    .process-col h3, .outcomes-col h3 {
+      font-family: 'Fraunces', serif; font-size: 1.2rem;
+      font-weight: 700; color: var(--on-surface); margin-bottom: 1.4rem;
+    }
+    .process-step { display: flex; gap: .9rem; margin-bottom: 1.3rem; align-items: flex-start; }
+    .step-num {
+      font-family: 'Fraunces', serif; font-size: 1.4rem;
+      font-weight: 900; color: var(--card-lav);
+      line-height: 1; flex-shrink: 0; padding-top: .05rem; min-width: 28px;
+    }
+    .step-body h4 { font-size: .88rem; font-weight: 600; color: var(--on-surface); margin-bottom: .2rem; }
+    .step-body p { font-size: .78rem; color: var(--on-surface-muted); line-height: 1.7; }
+
+    .outcome-card {
+      background: var(--surface-high); border-radius: 16px;
+      padding: 1.1rem 1.3rem; margin-bottom: .75rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .outcome-val {
+      font-family: 'Fraunces', serif; font-size: 2rem;
+      font-weight: 900; line-height: 1; color: var(--on-surface);
+    }
+    .outcome-val.text-val { font-size: 1.3rem; }
+    .outcome-label { font-size: .72rem; color: var(--on-surface-muted); margin-top: .15rem; line-height: 1.4; }
+    .outcome-icon { font-size: 1.4rem; }
+
+    /* ── INSIGHT GRID ── */
+    .insight-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1rem; margin-bottom: 4rem;
+    }
+    .insight-card {
+      background: var(--surface-high); border-radius: 16px;
+      padding: 1.4rem; box-shadow: 0 4px 40px rgba(52,50,45,.05);
+    }
+    .insight-num {
+      font-family: 'DM Mono', monospace; font-size: .58rem;
+      letter-spacing: .1em; color: var(--on-surface-faint); margin-bottom: .6rem;
+    }
+    .insight-finding { font-size: .8rem; font-weight: 600; color: var(--lav-text); margin-bottom: .35rem; }
+    .insight-headline {
+      font-family: 'Fraunces', serif; font-size: .95rem;
+      font-weight: 700; color: var(--on-surface); line-height: 1.3; margin-bottom: .5rem;
+    }
+    .insight-implication { font-size: .76rem; color: var(--on-surface-muted); line-height: 1.75; }
+
+    /* ── REFLECTION CARD ── */
+    .reflection-card {
+      background: var(--card-lav); border-radius: 20px;
+      padding: 2.2rem; margin-bottom: 4rem;
+    }
+    .reflection-card blockquote {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      font-weight: 600; font-style: italic;
+      color: var(--lav-text); line-height: 1.45; margin-bottom: 1rem;
+    }
+    .reflection-card p { font-size: .82rem; color: #2A1A5E; line-height: 1.8; }
+
+    /* ── FOOTER NAV ── */
+    .foot-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 3rem; border-top: 1px solid var(--ghost-border);
+    }
+    .foot-link {
+      font-family: 'DM Mono', monospace; font-size: .68rem;
+      letter-spacing: .08em; color: var(--on-surface-muted);
+      text-decoration: none; display: flex; align-items: center; gap: .4rem;
+      transition: color .2s;
+    }
+    .foot-link:hover { color: var(--on-surface); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 720px) {
+      .brief-grid { grid-template-columns: 1fr; }
+      .process-outcomes { grid-template-columns: 1fr; }
+      .insight-grid { grid-template-columns: 1fr; }
+      .modes-grid { grid-template-columns: 1fr 1fr; }
+      .filetypes-grid { grid-template-columns: 1fr 1fr; }
+      .hero-card { padding: 2.5rem 1.8rem 2rem; }
+      .flow-section { padding: 2rem 1rem; }
+      .screen-flow-row { margin: 0 -1rem; padding: 0 1rem 1rem; }
+      .screen-frame { width: 155px; height: 112px; }
+    }
+    @media (max-width: 480px) {
+      .modes-grid { grid-template-columns: 1fr; }
+      .filetypes-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="top-nav fade-up">
+    <a href="projects-gallery.html" class="nav-back">← All Projects</a>
+    <span class="nav-title">Project 08 · Vibe Coding</span>
+  </nav>
+
+  <div class="wrap">
+
+    <!-- ══════════════════════════════════════
+         SECTION 1, HERO
+         ══════════════════════════════════════ -->
+    <div class="hero-card fade-up">
+      <div class="cs-chip">Project 08 · Vibe Coding · Personal Project</div>
+      <h1 class="hero-h1">Upload a Lecture.<br>Get a <em>Personal Tutor.</em></h1>
+      <p class="hero-sub">DataSensei turns any lecture note, Python file, or Jupyter notebook into a structured study session, summary, practice exercises, quiz, and an AI tutor that knows your exact material. Powered by Gemini. Built for my own MSc.</p>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 2, BRIEF
+         ══════════════════════════════════════ -->
+    <div class="brief-grid fade-up delay-1">
+      <div class="project-id">
+        <div>
+          <div class="mono-label">Project</div>
+          <div class="proj-num">No. 08</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label">Type</div>
+          <div class="meta-val">Personal Project</div>
+          <div class="meta-sub">Built for MSc study</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label">Stack</div>
+          <div class="meta-val">React · TypeScript</div>
+          <div class="meta-sub">Vite · Tailwind CSS v4<br>Gemini API · Framer Motion</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label">GitHub</div>
+          <a href="https://github.com/Averydo23" class="meta-link" target="_blank">github.com/Averydo23 ↗</a>
+        </div>
+        <div class="disciplines">
+          <span class="disc-chip">Gemini API</span>
+          <span class="disc-chip sky">React + TS</span>
+          <span class="disc-chip mint">Vite</span>
+          <span class="disc-chip yellow">Tailwind</span>
+        </div>
+      </div>
+
+      <div class="brief-card">
+        <div class="mono-label">Why I built this</div>
+        <h2>Reading lecture notes is passive. Passive doesn't become knowledge.</h2>
+        <p>Every week during my MSc I was sitting with 30-page lecture PDFs and Python notebooks, highlighting things and hoping they'd stick. They didn't. The research on learning is clear: passive re-reading is one of the least effective study strategies. Active recall, spaced repetition, and practice are what actually work.</p>
+        <p>DataSensei converts any file I'm studying into a structured active learning session. Upload the lecture. Get a structured summary. Get a quiz that forces recall. Get practice exercises for code. Then ask questions in natural language about the exact material you just uploaded, not a generic subject, your specific file.</p>
+        <p>I built it over a weekend and used it for every module after that. The difference in how much I actually retained was immediate and obvious.</p>
+
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 3, APP FLOW (SCREEN FRAMES)
+         ══════════════════════════════════════ -->
+    <div class="flow-section fade-up delay-2">
+      <div class="flow-header">
+        <div>
+          <div class="mono-label">App Experience</div>
+          <h3>One file in. Five learning modes out.</h3>
+          <div class="flow-sub">The full study journey from file upload to AI-powered review, each mode targeting a different stage of active learning.</div>
+        </div>
+        <div class="tech-pills">
+          <span class="tech-pill">Gemini 2.0 Flash</span>
+          <span class="tech-pill">PDF + Code support</span>
+          <span class="tech-pill">localStorage cache</span>
+        </div>
+      </div>
+
+      <div class="desktop-mockup-row">
+
+        <!-- Screen 1: Upload -->
+        <div class="screen-col">
+          <div class="screen-wrapper">
+            <div>
+              <div class="screen-num-badge">01</div>
+              <div class="screen-label-top">Upload</div>
+            </div>
+            <div class="screen-frame">
+              <div class="screen-inner">
+                <img src="assets/project-8/Image 1.png" alt="File Upload Screen" loading="lazy">
+              </div>
+            </div>
+            <div class="screen-caption">Drop any PDF, .py, .sql, .ipynb or .js file</div>
+          </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Screen 2: Summary -->
+        <div class="screen-col">
+          <div class="screen-wrapper">
+            <div>
+              <div class="screen-num-badge">02</div>
+              <div class="screen-label-top">Summary</div>
+            </div>
+            <div class="screen-frame">
+              <div class="screen-inner">
+                <img src="assets/project-8/Image 2.png" alt="Structured Summary Screen" loading="lazy">
+              </div>
+            </div>
+            <div class="screen-caption">Gemini extracts key concepts into readable sections</div>
+          </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Screen 3: Practice / Quiz -->
+        <div class="screen-col">
+          <div class="screen-wrapper">
+            <div>
+              <div class="screen-num-badge">03</div>
+              <div class="screen-label-top">Practice · Quiz</div>
+            </div>
+            <div class="screen-frame">
+              <div class="screen-inner">
+                <img src="assets/project-8/Image 3.png" alt="Quiz View Screen" loading="lazy">
+              </div>
+            </div>
+            <div class="screen-caption">Code exercises for .py/.sql files, MCQ quiz for notes</div>
+          </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Screen 4: Chat -->
+        <div class="screen-col">
+          <div class="screen-wrapper">
+            <div>
+              <div class="screen-num-badge">04</div>
+              <div class="screen-label-top">AI Chat</div>
+            </div>
+            <div class="screen-frame">
+              <div class="screen-inner">
+                <img src="assets/project-8/Image 4.png" alt="AI Chat Screen" loading="lazy">
+              </div>
+            </div>
+            <div class="screen-caption">"Explain this part again", grounded in your exact upload</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 5 modes breakdown -->
+      <div class="mono-label" style="margin-top: 2rem;">5 Learning Modes</div>
+      <div class="modes-grid">
+        <div class="mode-card">
+          <div class="mode-icon">📋</div>
+          <div class="mode-name">Summary</div>
+          <div class="mode-desc">Structured breakdown of key concepts from your file</div>
+        </div>
+        <div class="mode-card">
+          <div class="mode-icon">💻</div>
+          <div class="mode-name">Practice</div>
+          <div class="mode-desc">Code exercises at Beginner / Intermediate / Advanced levels</div>
+        </div>
+        <div class="mode-card">
+          <div class="mode-icon">❓</div>
+          <div class="mode-name">Quiz</div>
+          <div class="mode-desc">Multiple-choice recall questions generated from your material</div>
+        </div>
+        <div class="mode-card">
+          <div class="mode-icon">🔁</div>
+          <div class="mode-name">Review</div>
+          <div class="mode-desc">Spaced repetition review session based on summary content</div>
+        </div>
+        <div class="mode-card">
+          <div class="mode-icon">💬</div>
+          <div class="mode-name">Chat</div>
+          <div class="mode-desc">"Ask DataSensei" sidebar, Gemini answers questions about your specific file</div>
+        </div>
+        <div class="mode-card" style="background: rgba(216,208,240,.2); border: 1px solid rgba(216,208,240,.4);">
+          <div class="mode-icon">💾</div>
+          <div class="mode-name">Session Cache</div>
+          <div class="mode-desc">localStorage preserves your session, no re-upload needed on refresh</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 3B, FILE TYPES + ARCHITECTURE
+         ══════════════════════════════════════ -->
+    <div class="flow-section fade-up delay-2" style="margin-top: -2rem;">
+      <div class="mono-label">What you can upload</div>
+      <h3 style="font-family:'Fraunces',serif; font-size:1.65rem; font-weight:700; color:var(--on-surface); margin-bottom:.5rem;">Built for data science students, by one.</h3>
+      <p style="font-size:.88rem; color:var(--on-surface-muted); line-height:1.8; margin-bottom:1.8rem;">Every supported file type maps to a real study scenario from my MSc: lecture PDFs, Python notebooks, SQL scripts from coursework. The app detects the file type and adapts which modes are available accordingly.</p>
+
+      <!-- Screenshots: 2-col -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem;">
+        <div style="border-radius:16px; overflow:hidden; background:var(--surface-container); min-height:200px; display:flex; flex-direction:column;">
+          <div style="background:rgba(0,0,0,.04); padding:.6rem 1rem; border-bottom:1px solid var(--ghost-border);">
+            <span style="font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.08em; color:var(--on-surface-muted); text-transform:uppercase;">Summary View: Lecture PDF</span>
+          </div>
+          <div style="flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+            <img src="assets/project-8/Image 5.png" alt="Summary Mode with PDF content" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+        </div>
+        <div style="border-radius:16px; overflow:hidden; background:var(--surface-container); min-height:200px; display:flex; flex-direction:column;">
+          <div style="background:rgba(0,0,0,.04); padding:.6rem 1rem; border-bottom:1px solid var(--ghost-border);">
+            <span style="font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.08em; color:var(--on-surface-muted); text-transform:uppercase;">Code Practice: .ipynb / .py file</span>
+          </div>
+          <div style="flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+            <img src="assets/project-8/Image 6.png" alt="Practice mode with code exercises" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Architecture dark block -->
+      <div class="mono-label">System Architecture</div>
+      <div class="arch-diagram">
+        <div class="arch-row">
+          <div class="arch-node">
+            <div class="arch-node-icon">🖥️</div>
+            <div class="arch-node-name">React App</div>
+            <div class="arch-node-sub">Vite + TypeScript<br>Tailwind CSS v4</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node">
+            <div class="arch-node-icon">📁</div>
+            <div class="arch-node-name">File Parser</div>
+            <div class="arch-node-sub">PDF → base64<br>code → raw text</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node highlight">
+            <div class="arch-node-icon">✨</div>
+            <div class="arch-node-name">Gemini API</div>
+            <div class="arch-node-sub">gemini-2.0-flash<br>multimodal input</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-node highlight">
+            <div class="arch-node-icon">🎓</div>
+            <div class="arch-node-name">Learning Modes</div>
+            <div class="arch-node-sub">Summary · Practice<br>Quiz · Review · Chat</div>
+          </div>
+        </div>
+
+        <!-- File types grid -->
+        <div class="mono-label" style="color:rgba(255,255,255,.25); margin-top:1.4rem; margin-bottom:.5rem;">Supported File Types</div>
+        <div class="filetypes-grid">
+          <div class="filetype-card">
+            <div class="filetype-ext">.pdf</div>
+            <div class="filetype-desc">Lecture notes, research papers (base64 → Gemini multimodal)</div>
+          </div>
+          <div class="filetype-card">
+            <div class="filetype-ext">.ipynb</div>
+            <div class="filetype-desc">Jupyter notebooks, full cell content + outputs</div>
+          </div>
+          <div class="filetype-card">
+            <div class="filetype-ext">.py · .sql</div>
+            <div class="filetype-desc">Python scripts, SQL queries, triggers code practice mode</div>
+          </div>
+          <div class="filetype-card">
+            <div class="filetype-ext">.js · .ts</div>
+            <div class="filetype-desc">JavaScript / TypeScript, code analysis + exercises</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 4, PROCESS + OUTCOMES
+         ══════════════════════════════════════ -->
+    <div class="process-outcomes fade-up delay-3">
+
+      <div class="process-col">
+        <div class="mono-label">How I built it</div>
+        <h3>Design decisions driven by learning science.</h3>
+
+        <div class="process-step">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <h4>Map the failure modes of passive study</h4>
+            <p>Highlighting and re-reading feel productive but produce weak memory traces. I identified what actually works: retrieval practice, interleaving, and spaced repetition. Each DataSensei mode targets one of these mechanisms.</p>
+          </div>
+        </div>
+
+        <div class="process-step">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <h4>Design modes around the learning journey, not features</h4>
+            <p>The five modes follow a deliberate sequence: understand (Summary) → apply (Practice) → recall (Quiz) → consolidate (Review) → explore (Chat). This isn't a feature list, it's a cognitive science framework shipped as a UI.</p>
+          </div>
+        </div>
+
+        <div class="process-step">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <h4>Choose Gemini for multimodal PDF support</h4>
+            <p>PDFs are the native format of academic content. Gemini's multimodal capabilities let me pass the raw PDF as base64 and have the model read it directly, no preprocessing, no text extraction, no lost formatting. For code files, plain text works fine.</p>
+          </div>
+        </div>
+
+        <div class="process-step">
+          <div class="step-num">04</div>
+          <div class="step-body">
+            <h4>Build in React + TypeScript for interactive UI complexity</h4>
+            <p>Unlike Spendly which needed minimal UI, DataSensei has five distinct views, animated transitions (Framer Motion), syntax-highlighted code blocks, KaTeX math rendering, and a slide-in chat sidebar. That interaction complexity justifies React.</p>
+          </div>
+        </div>
+
+        <div class="process-step">
+          <div class="step-num">05</div>
+          <div class="step-body">
+            <h4>Cache aggressively with localStorage</h4>
+            <p>Generating a summary takes 5–10 seconds and an API call. Caching the result in localStorage means closing and reopening the app restores the full session instantly. Versioned keys (v13) ensure stale cache never breaks the app.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="outcomes-col">
+        <div class="mono-label">Outcomes</div>
+        <h3>What it does in practice.</h3>
+
+        <div class="outcome-card">
+          <div>
+            <div class="outcome-val">5</div>
+            <div class="outcome-label">Distinct learning modes in one app</div>
+          </div>
+          <div class="outcome-icon">🎓</div>
+        </div>
+
+        <div class="outcome-card">
+          <div>
+            <div class="outcome-val">5</div>
+            <div class="outcome-label">Supported file types: PDF, .py, .sql, .ipynb, .js</div>
+          </div>
+          <div class="outcome-icon">📁</div>
+        </div>
+
+        <div class="outcome-card">
+          <div>
+            <div class="outcome-val text-val">Zero</div>
+            <div class="outcome-label">Re-uploads needed, session persists in localStorage</div>
+          </div>
+          <div class="outcome-icon">💾</div>
+        </div>
+
+        <div class="outcome-card">
+          <div>
+            <div class="outcome-val text-val">Every</div>
+            <div class="outcome-label">MSc module used after it was built</div>
+          </div>
+          <div class="outcome-icon">📚</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 5, INSIGHT CARDS
+         ══════════════════════════════════════ -->
+    <div class="insight-grid fade-up delay-4">
+      <div class="insight-card">
+        <div class="insight-num">01</div>
+        <div class="insight-finding">Why Gemini, not Claude?</div>
+        <div class="insight-headline">Multimodal PDF input was the deciding factor.</div>
+        <div class="insight-implication">Most of my study material is PDFs, lecture slides, research papers, past papers. Gemini's native multimodal support means I can send the PDF directly as base64 and the model reads it as a document, not extracted text. Claude is exceptional for reasoning and conversation; Gemini's document understanding made it the right choice here.</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-num">02</div>
+        <div class="insight-finding">Why five modes instead of one chat interface?</div>
+        <div class="insight-headline">Different cognitive tasks require different interfaces.</div>
+        <div class="insight-implication">A single chat box forces you to know what to ask. Most students don't know what they don't know. Structured modes (summary, quiz, practice) scaffold the learning process automatically, they turn passive reading into active engagement without requiring the user to direct it. The chat sidebar adds flexibility on top of structure, not instead of it.</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-num">03</div>
+        <div class="insight-finding">The grounding principle: your file, not the subject</div>
+        <div class="insight-headline">Generic AI tutors answer generic questions. This answers yours.</div>
+        <div class="insight-implication">When DataSensei generates a quiz, every question is derived from the specific file you uploaded. When you ask "explain the softmax function", the answer references how your lecturer explained it, with the same notation, the same examples. This is radically different from asking a general AI about softmax, the context is your own material.</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-num">04</div>
+        <div class="insight-finding">AI in daily work: the compounding effect</div>
+        <div class="insight-headline">One tool used every day beats ten tools used occasionally.</div>
+        <div class="insight-implication">DataSensei doesn't impress in a demo, it compounds over a semester. The first session saves 20 minutes of re-reading. The tenth session means I've done active recall ten times instead of passive reading. The thirtieth session means I remember things from modules I finished two months ago. The ROI of an AI tool is measured in repeated daily use, not one-time novelty.</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 6, REFLECTION
+         ══════════════════════════════════════ -->
+    <div class="reflection-card fade-up delay-4">
+      <blockquote>"The gap between knowing AI exists and using AI every day is a design problem. Spendly and DataSensei are my attempts to close it, for myself first, as a proof of concept that the gap can be closed for anyone."</blockquote>
+      <p>Both projects started with a genuine personal frustration, not a portfolio requirement. That distinction matters for what gets built: a tool you actually use every day has to be faster, simpler, and more reliable than whatever it replaces. That constraint forces better design decisions than any brief ever could. The skill I'm developing isn't just prompt engineering or API integration, it's the habit of seeing friction in daily work and immediately asking: can I automate this?</p>
+    </div>
+
+    <!-- FOOTER NAV -->
+    <div class="foot-nav fade-up delay-4" style="justify-content: center;">
+      <a href="projects-gallery.html" class="foot-link">All Projects →</a>
+    </div>
+
+  </div>
+
+</body>
+</html>

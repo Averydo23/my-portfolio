@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ferrero Rocher, Mindshare | Avery Do</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Sora:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface:           #FEF8F3;
+      --surface-low:       #F8F3ED;
+      --surface-container: #F2EDE8;
+      --surface-high:      #FFFFFF;
+      --on-surface:        #34322D;
+      --on-surface-muted:  #8A8480;
+      --on-surface-faint:  #B6B1AA;
+      --primary:           #775757;
+      --primary-container: #F5CACA;
+      --card-rose:         #F2C8C8;
+      --card-lav:          #D8D0F0;
+      --card-mint:         #C6E8D4;
+      --card-sky:          #C4DCEE;
+      --card-yellow:       #F5E6C0;
+      --card-peach:        #F5D4BC;
+      --ghost-border:      rgba(182, 177, 170, 0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    body {
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* ── NAV ── */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.8rem 0 2.5rem;
+    }
+    .nav-back {
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .1em;
+      color: var(--on-surface-muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      transition: color .2s ease;
+    }
+    .nav-back:hover { color: var(--on-surface); }
+    .nav-title {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+    }
+
+    /* ── HERO ── */
+    .hero-card {
+      background: var(--card-lav);
+      border-radius: 24px;
+      padding: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3.5rem);
+      margin-bottom: 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .cs-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: .35rem 1rem;
+      background: rgba(255,255,255,.55);
+      backdrop-filter: blur(8px);
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+      margin-bottom: 1.8rem;
+    }
+    .hero-h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.8rem, 5.5vw, 4.8rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -.03em;
+      color: var(--on-surface);
+      margin-bottom: 1.2rem;
+      text-wrap: balance;
+    }
+    .hero-h1 em { font-style: italic; }
+    .hero-sub {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(.95rem, 1.5vw, 1.15rem);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--on-surface-muted);
+      max-width: 520px;
+      line-height: 1.65;
+      text-wrap: balance;
+    }
+
+    /* ── BRIEF GRID ── */
+    .brief-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 3rem;
+      margin-bottom: 5rem;
+      align-items: start;
+    }
+    .project-id .mono-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: .3rem;
+      display: block;
+    }
+    .project-id .proj-num {
+      font-family: 'Fraunces', serif;
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1;
+      margin-bottom: 1.4rem;
+    }
+    .project-id .meta-block { margin-bottom: 1rem; }
+    .project-id .meta-val { font-weight: 600; font-size: .85rem; color: var(--on-surface); }
+    .project-id .meta-sub { font-size: .75rem; color: var(--on-surface-muted); margin-top: .15rem; }
+    .disciplines { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .45rem; }
+    .disc-chip {
+      padding: .2rem .65rem;
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .06em;
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .brief-card {
+      background: var(--surface-high);
+      border-radius: 20px;
+      padding: 2.2rem 2.4rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+    }
+    .brief-card .mono-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:.8rem; display:block; }
+    .brief-card h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--on-surface);
+      margin-bottom: 1rem;
+      text-wrap: balance;
+    }
+    .brief-card p { font-size: .88rem; color: var(--on-surface-muted); line-height: 1.85; }
+
+    /* ── BRIEF 3-COL TABLE ── */
+    .brief-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 5rem;
+    }
+    .brief-3-card {
+      background: var(--surface-high);
+      border-radius: 16px;
+      padding: 1.4rem 1.5rem;
+      box-shadow: 0 3px 24px rgba(52,50,45,.04);
+    }
+    .brief-3-card .b3-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: .5rem;
+      display: block;
+    }
+    .brief-3-card p { font-size: .82rem; color: var(--on-surface-muted); line-height: 1.75; }
+
+    /* ── CONTEXT BANNER ── */
+    .context-banner {
+      background: var(--card-lav);
+      border-radius: 16px;
+      padding: 1.4rem 1.8rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .context-banner .cb-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: .1rem; }
+    .context-banner p { font-size: .83rem; color: var(--on-surface); line-height: 1.7; }
+    .context-banner strong { font-weight: 600; }
+
+    /* ── SECTION HEADERS ── */
+    .section-mono {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .section-h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin-bottom: 2rem;
+      text-wrap: balance;
+    }
+
+    /* ── CONTRIBUTION CARDS ── */
+    .contribution-section { margin-bottom: 5rem; }
+    .contrib-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+    .contrib-card {
+      background: var(--surface-high);
+      border-radius: 18px;
+      padding: 1.6rem 1.8rem;
+      box-shadow: 0 3px 24px rgba(52,50,45,.04);
+    }
+    .contrib-card .c-num {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .12em;
+      color: var(--on-surface-faint);
+      margin-bottom: .5rem;
+      display: block;
+    }
+    .contrib-card h3 {
+      font-family: 'Fraunces', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-bottom: .6rem;
+    }
+    .contrib-card p { font-size: .82rem; color: var(--on-surface-muted); line-height: 1.8; }
+    .contrib-card ul { padding-left: 1rem; }
+    .contrib-card ul li { font-size: .82rem; color: var(--on-surface-muted); line-height: 1.85; margin-bottom: .25rem; }
+
+    /* ── KEY INSIGHTS GRID ── */
+    .insights-section { margin-bottom: 5rem; }
+    .insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .insight-card {
+      background: var(--surface-container);
+      border-radius: 16px;
+      padding: 1.4rem 1.6rem;
+    }
+    .insight-card .i-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .56rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: .35rem;
+      display: block;
+    }
+    .insight-card .i-stat {
+      font-family: 'Fraunces', serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1.1;
+      margin-bottom: .3rem;
+    }
+    .insight-card p { font-size: .79rem; color: var(--on-surface-muted); line-height: 1.65; }
+
+    /* ── KEY LEARNING BLOCK ── */
+    .learning-section { margin-bottom: 5rem; }
+    .learning-quote {
+      background: var(--card-lav);
+      border-radius: 20px;
+      padding: 2.5rem 3rem;
+      margin-bottom: 1.5rem;
+    }
+    .learning-quote .lq-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: .8rem;
+      display: block;
+    }
+    .learning-quote p {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1rem, 1.8vw, 1.25rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.75;
+      color: var(--on-surface);
+    }
+
+    /* ── TOOLS ROW ── */
+    .tools-row {
+      background: var(--surface-high);
+      border-radius: 16px;
+      padding: 1.4rem 1.8rem;
+      box-shadow: 0 3px 24px rgba(52,50,45,.04);
+      margin-bottom: 5rem;
+    }
+    .tools-row .tools-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: .8rem;
+      display: block;
+    }
+    .tools-pills { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .tool-pill {
+      padding: .25rem .75rem;
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .04em;
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    /* ── CREDIT CARD ── */
+    .credit-card {
+      background: var(--surface-high);
+      border-radius: 18px;
+      padding: 1.6rem 1.8rem;
+      box-shadow: 0 3px 24px rgba(52,50,45,.04);
+      margin-bottom: 5rem;
+    }
+    .credit-card .mono-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:1rem; display:block; }
+    .credit-row { display: flex; gap: .5rem; font-size: .83rem; margin-bottom: .45rem; }
+    .credit-row .cr-key { font-weight: 600; color: var(--on-surface); flex-shrink: 0; min-width: 100px; }
+    .credit-row .cr-val { color: var(--on-surface-muted); line-height: 1.6; }
+
+    /* ── PAGE NAV ── */
+    .page-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3rem 0 4rem;
+    }
+    .pfn-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .65rem 1.4rem;
+      border-radius: 9999px;
+      font-size: .78rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all .2s ease;
+    }
+    .pfn-ghost { background: transparent; color: var(--on-surface-muted); outline: 1px solid var(--ghost-border); }
+    .pfn-ghost:hover { color: var(--on-surface); background: var(--surface-container); }
+    .pfn-primary { background: var(--on-surface); color: var(--surface); }
+    .pfn-primary:hover { background: #2A2720; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 720px) {
+      body { padding: 0 1.2rem; }
+      .brief-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .brief-3col { grid-template-columns: 1fr; }
+      .contrib-grid { grid-template-columns: 1fr; }
+      .insights-grid { grid-template-columns: 1fr; }
+      .learning-quote { padding: 2rem 1.5rem; }
+    }
+    @media (max-width: 480px) {
+      .hero-h1 { font-size: 2.4rem; }
+    }
+
+    .img-placeholder {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: transparent;
+    }
+    .img-placeholder img { width: 100%; display: block; border-radius: 14px; }
+    .img-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      padding: 2.4rem 2rem;
+      text-align: center;
+    }
+    .img-empty-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--on-surface-faint);
+    }
+    .img-empty-hint {
+      font-size: .75rem;
+      color: var(--on-surface-faint);
+      line-height: 1.6;
+      max-width: 380px;
+    }
+    .img-caption {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .08em;
+      color: var(--on-surface-muted);
+      margin-top: .6rem;
+      text-align: center;
+    }
+    .img-wrap { margin-top: 1.5rem; margin-bottom: .5rem; }
+
+    /* ── ANIMATION ── */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp .6s ease both; }
+    .delay-1 { animation-delay: .1s; }
+    .delay-2 { animation-delay: .2s; }
+    .delay-3 { animation-delay: .3s; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="top-nav fade-up">
+    <a href="projects-gallery.html" class="nav-back">← All Projects</a>
+    <div class="nav-title">Ferrero Rocher, Mindshare</div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero-card fade-up delay-1">
+    <div class="cs-chip">Project 02 · Media Planning Trainee</div>
+    <h1 class="hero-h1">Selling Gold<br>for <em>Tết.</em></h1>
+    <p class="hero-sub">Supporting media strategy research for Ferrero Rocher's digital Tết campaign, surfacing audience behaviour, category dynamics, and media penetration data to inform channel decisions.</p>
+  </section>
+
+  <!-- BRIEF GRID -->
+  <section class="brief-grid fade-up delay-2">
+    <div class="project-id">
+      <span class="mono-label">Project</span>
+      <div class="proj-num">No. 02</div>
+
+      <div class="meta-block">
+        <span class="mono-label">Agency & Client</span>
+        <div class="meta-val">Mindshare (GroupM)</div>
+        <div class="meta-sub">Client: Ferrero Rocher SEA</div>
+      </div>
+
+      <div class="meta-block">
+        <span class="mono-label">Role & Period</span>
+        <div class="meta-val">Media Planning Trainee</div>
+        <div class="meta-sub">Apr – Dec 2021 · Ho Chi Minh City</div>
+      </div>
+
+      <div class="meta-block">
+        <span class="mono-label">Disciplines</span>
+        <div class="disciplines">
+          <span class="disc-chip">Media Research</span>
+          <span class="disc-chip">Consumer Behaviour</span>
+          <span class="disc-chip">Competitor Analysis</span>
+          <span class="disc-chip">Campaign Reporting</span>
+          <span class="disc-chip">Excel</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="brief-card">
+      <span class="mono-label">The Campaign Brief</span>
+      <h2>Tết Product Media Launching Campaign, introducing Ferrero Rocher as Vietnam's premium festive gift.</h2>
+      <p>Ferrero Rocher was entering Vietnam's Tết gifting market as a premium imported chocolate brand, competing against deeply embedded local biscuit and confectionery brands. The media challenge: reach and convert affluent urban millennials who already had strong gifting habits but had limited awareness of Ferrero Rocher specifically.</p>
+    </div>
+  </section>
+
+  <!-- 3-COL BRIEF -->
+  <section class="fade-up delay-2" style="margin-bottom: 5rem;">
+    <span class="section-mono">Campaign parameters</span>
+    <div class="brief-3col">
+      <div class="brief-3-card">
+        <span class="b3-label">Brand Issue</span>
+        <p>Introduce and build Ferrero Rocher chocolate as a premium gift of appreciation, suitable and relevant for key Vietnamese festive occasions, especially Tết.</p>
+      </div>
+      <div class="brief-3-card">
+        <span class="b3-label">Target Audience</span>
+        <p>Affluent Millennials, 20–54, urban-based (Hanoi & Ho Chi Minh City). Targeting based on media behaviour patterns and digital consumption habits.</p>
+      </div>
+      <div class="brief-3-card">
+        <span class="b3-label">Media Objective</span>
+        <p>Build brand awareness in market during 2021's Tết festive season through effective and efficient media investment, maximising reach against the target audience.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTEXT BANNER -->
+
+  <div class="context-banner fade-up delay-2">
+    <div class="cb-icon">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="9" cy="7.5" r="4.5" stroke="#775757" stroke-width="1.3"/>
+        <path d="M7 13h4M7.5 15h3" stroke="#775757" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M6.5 11.5C5.5 10.5 4.5 9.2 4.5 7.5a4.5 4.5 0 019 0c0 1.7-1 3-2 4" stroke="#775757" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <p><strong>Context on my role:</strong> As a Media Planning Trainee, I contributed as a research and reporting support to the senior media team (Ashley Nguyen, Huynh Tran). My work focused on gathering, synthesising, and presenting the audience and market intelligence that informed the strategy, not on leading the the strategy itself.</p>
+  </div>
+
+  <!-- CONTRIBUTIONS -->
+  <section class="contribution-section fade-up delay-3">
+    <span class="section-mono">My contributions</span>
+    <h2 class="section-h2">Research Support &<br>Campaign Reporting.</h2>
+
+    <div class="contrib-grid">
+
+      <div class="contrib-card">
+        <span class="c-num">01</span>
+        <h3>Audience & Media Behaviour Research</h3>
+        <p>Synthesised data from Statista, Euromonitor, and GWI to build a comprehensive picture of the target audience's daily media journey and digital habits. Key output: mapping how Affluent Millennials spend their <strong>220 minutes daily online</strong>, from 7AM social checking to 9PM entertainment, to identify high-value touchpoints for the media plan.</p>
+      </div>
+
+      <div class="contrib-card">
+        <span class="c-num">02</span>
+        <h3>Category & Competitor Analysis</h3>
+        <p>Analysed the Vietnamese confectionery category landscape using Euromonitor and Kantar Insight data. Surfaced key competitive context: Ferrero Rocher held <strong>only 1.8% brand/value share</strong> in 2021, positioned as challenger against Mars Vietnam (11.2%) and Nestlé (8.8%). Identified that most international chocolate brands (Hershey's, M&M's) had <strong>no digital advertising activity in 3 years</strong>: a clear white space.</p>
+      </div>
+
+    </div>
+
+    <!-- IMAGE 4: Daily Internet Activities Journey -->
+    <div class="img-wrap">
+      <div class="img-placeholder">
+        <img src="assets/project-2/Image%204.png.avif" alt="Target audience daily digital journey">
+      </div>
+      <p class="img-caption">Target audience daily digital journey · 220 min/day online · Social Network dominant at 35–54% across daytime · Source: GroupM Vietnam 3D 2021</p>
+    </div>
+
+    <!-- IMAGE 1: Vietnamese Economy & Confectionery Category -->
+    <div class="img-wrap">
+      <div class="img-placeholder">
+        <img src="assets/project-2/Image%201.avif" alt="Vietnam macro & category context">
+      </div>
+      <p class="img-caption">Vietnam macro & category context · GDP ~7% · Ferrero Rocher 1.8% value share (#10) · Market forecast: 3,044 VND bn · Source: Euromonitor 2021 & Kantar Insight</p>
+    </div>
+
+    <!-- IMAGE 2: Category Outlook / Tết Gifting -->
+    <div class="img-wrap" style="margin-bottom: 0;">
+      <div class="img-placeholder">
+        <img src="assets/project-2/Image%202.avif" alt="Tết Gifting & Competitor Landscape">
+      </div>
+      <p class="img-caption">Tết category landscape · Confectionery = 13% of gift spend · Kit Kat only digital-active brand · International brands absent 3 years · Source: 3D 2021, Etelmar</p>
+    </div>
+
+    <!-- Cards 03 + 04 together -->
+    <div class="contrib-grid" style="margin-top: 1rem;">
+      <div class="contrib-card">
+        <span class="c-num">03</span>
+        <h3>Media Penetration & Channel Mapping</h3>
+        <p>Compiled media penetration data to support channel selection rationale. Key finding: Internet penetration reached <strong>96% reach</strong> vs TV at 96%, both dominant, but Internet time spend (220 min/day) significantly exceeded TV (92 min/day). This data supported prioritising digital-first investment in the media mix for the Tết campaign.</p>
+      </div>
+      <div class="contrib-card">
+        <span class="c-num">04</span>
+        <h3>Campaign Performance Reporting</h3>
+        <p>Provided ongoing campaign reporting for FMCG clients (including Dutch Lady), tracking weekly media performance via Excel and the agency's ad management system. Prepared budget reallocation recommendations based on weekly results to help optimise campaign efficiency and ensure alignment with investment strategies.</p>
+      </div>
+    </div>
+
+    <!-- IMAGE 3: Media Penetration & Channel Data -->
+    <div class="img-wrap">
+      <div class="img-placeholder">
+        <img src="assets/project-2/Image%203.png" alt="Media Penetration">
+      </div>
+      <p class="img-caption">Media penetration landscape · Internet 96% reach · 220 min/day vs TV 92 min · Social media & OLV = primary digital touchpoints · Source: GroupM Vietnam 3D 2021</p>
+    </div>
+
+  </section>
+
+  <!-- KEY INSIGHTS SURFACED -->
+  <section class="insights-section fade-up delay-3">
+    <span class="section-mono">Key insights from research</span>
+    <h2 class="section-h2">What the Data Said.</h2>
+
+    <div class="insights-grid">
+      <div class="insight-card">
+        <span class="i-label">Economy tailwind</span>
+        <div class="i-stat">~7%</div>
+        <p>GDP growth in Vietnam 2021F, with FMCG purchasing power expanding 10% vs prior year. A favourable macro backdrop for a premium product launch.</p>
+      </div>
+      <div class="insight-card">
+        <span class="i-label">Ferrero's market position</span>
+        <div class="i-stat">1.8%</div>
+        <p>Ferrero Rocher's value share in Vietnamese chocolate confectionery in 2021, ranking #10 brand. High upside, but required strong brand awareness investment to move the needle.</p>
+      </div>
+      <div class="insight-card">
+        <span class="i-label">Digital white space</span>
+        <div class="i-stat">3 yrs</div>
+        <p>International chocolate competitors (Hershey's, M&M's) had been absent from Vietnamese digital advertising for 3 years, making digital a relatively uncrowded channel for Ferrero.</p>
+      </div>
+      <div class="insight-card">
+        <span class="i-label">Peak digital touchpoint</span>
+        <div class="i-stat">54%</div>
+        <p>The peak reach of Social Networks during evening hours among the target audience, making it the most dominant and essential channel across their daily digital journey.</p>
+      </div>
+      <div class="insight-card">
+        <span class="i-label">Internet time spend</span>
+        <div class="i-stat">220 min</div>
+        <p>Average daily time online for the target audience, vs 92 min on TV. Social network (35–54% daily reach) and Online Video were the primary digital touchpoints.</p>
+      </div>
+      <div class="insight-card">
+        <span class="i-label">Tết gifting category</span>
+        <div class="i-stat">13%</div>
+        <p>Share of Tết spending on confectionery gifts in 2021, up from 12% in 2020. Gifting intent was growing, creating a real market entry window for premium chocolate.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEY LEARNING -->
+  <section class="learning-section fade-up delay-3">
+    <span class="section-mono">Key learning</span>
+    <div class="learning-quote">
+      <span class="lq-label">What this built in me</span>
+      <p>"This project was my first exposure to applying consumer data inside a formal media planning process, translating audience insight from syndicated research tools into concrete channel and budget recommendations. The discipline of evidence-based media planning directly shapes how I approach data-driven strategy work today."</p>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <div class="tools-row fade-up delay-3">
+    <span class="tools-label">Sources & Tools</span>
+    <div class="tools-pills">
+      <span class="tool-pill">Statista</span>
+      <span class="tool-pill">Euromonitor</span>
+      <span class="tool-pill">GWI (GlobalWebIndex)</span>
+      <span class="tool-pill">Kantar Insight</span>
+      <span class="tool-pill">Consumer Behaviour Research</span>
+      <span class="tool-pill">Media Penetration Analysis</span>
+      <span class="tool-pill">Competitor Benchmarking</span>
+      <span class="tool-pill">Excel (Campaign Reporting)</span>
+      <span class="tool-pill">Ad Management System</span>
+      <span class="tool-pill">Budget Tracking</span>
+      <span class="tool-pill">Weekly Performance Reports</span>
+    </div>
+  </div>
+
+  <!-- CREDIT -->
+  <div class="credit-card fade-up delay-3">
+    <span class="mono-label">Project credits</span>
+    <div class="credit-row">
+      <span class="cr-key">Client</span>
+      <span class="cr-val">Ferrero Rocher SEA</span>
+    </div>
+    <div class="credit-row">
+      <span class="cr-key">Media Team</span>
+      <span class="cr-val">Ashley Nguyen, Huynh Tran, Thuy Do</span>
+    </div>
+    <div class="credit-row">
+      <span class="cr-key">My Role</span>
+      <span class="cr-val">Data research and presentation: TA media behaviour, category and market overview. Supported in constructing media strategy approach and channel choices. Campaign reporting for Dutch Lady via Excel and ad management system.</span>
+    </div>
+  </div>
+
+  <!-- PAGE NAV -->
+  <nav class="page-footer-nav fade-up">
+    <a href="projects-gallery.html" class="pfn-btn pfn-ghost">← All Projects</a>
+  </nav>
+
+</body>
+</html>

@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telecom Churn Prediction, Avery Do</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Sora:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --surface:           #FEF8F3;
+      --surface-low:       #F8F3ED;
+      --surface-container: #F2EDE8;
+      --surface-high:      #FFFFFF;
+      --on-surface:        #34322D;
+      --on-surface-muted:  #8A8480;
+      --on-surface-faint:  #B6B1AA;
+      --primary:           #775757;
+      --primary-dim:       #6A4B4C;
+      --primary-container: #F5CACA;
+      --on-primary:        #FFFFFF;
+      --card-rose:         #F2C8C8;
+      --card-lav:          #D8D0F0;
+      --card-mint:         #C6E8D4;
+      --card-sky:          #C4DCEE;
+      --card-yellow:       #F5E6C0;
+      --card-peach:        #F5D4BC;
+      --ghost-border: rgba(182, 177, 170, 0.18);
+      --risk-red: #E8C4C4;
+      --risk-text: #6B3535;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    body {
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* NAV */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.8rem 0 2.5rem;
+    }
+    .nav-back {
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .1em;
+      color: var(--on-surface-muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      transition: color .2s ease;
+    }
+    .nav-back:hover { color: var(--on-surface); }
+    .nav-title {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+    }
+
+    /* HERO */
+    .hero-card {
+      border-radius: 24px;
+      padding: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3.5rem);
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+      background: var(--card-sky);
+    }
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      pointer-events: none;
+    }
+    .cs-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: .35rem 1rem;
+      background: rgba(255,255,255,.55);
+      backdrop-filter: blur(8px);
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+      margin-bottom: 1.8rem;
+    }
+    .hero-h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(3rem, 6vw, 5.2rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -.03em;
+      color: var(--on-surface);
+      margin-bottom: 1.2rem;
+      text-wrap: balance;
+    }
+    .hero-h1 em { font-style: italic; }
+    .hero-sub {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(.95rem, 1.5vw, 1.2rem);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--on-surface-muted);
+      max-width: 520px;
+      line-height: 1.6;
+      text-wrap: balance;
+    }
+
+    /* TENSION BANNER */
+    .tension-banner {
+      background: var(--risk-red);
+      border-radius: 16px;
+      padding: 1.4rem 1.8rem;
+      margin-bottom: 5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .tension-icon {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      margin-top: .15rem;
+    }
+    .tension-body { flex: 1; }
+    .tension-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--risk-text);
+      margin-bottom: .35rem;
+      opacity: .8;
+    }
+    .tension-body p {
+      font-size: .88rem;
+      color: var(--risk-text);
+      line-height: 1.7;
+    }
+    .tension-body strong { font-weight: 600; }
+
+    /* BRIEF GRID */
+    .brief-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 3rem;
+      margin-bottom: 5rem;
+      align-items: start;
+    }
+    .project-id .mono-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: .3rem;
+    }
+    .project-id .proj-num {
+      font-family: 'Fraunces', serif;
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1;
+      margin-bottom: 1.4rem;
+    }
+    .project-id .meta-block { margin-bottom: 1rem; }
+    .project-id .meta-val { font-weight: 600; font-size: .85rem; color: var(--on-surface); }
+    .disciplines { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .45rem; }
+    .disc-chip {
+      padding: .2rem .65rem;
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .06em;
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .brief-card {
+      background: var(--surface-high);
+      border-radius: 20px;
+      padding: 2.2rem 2.4rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+    }
+    .brief-card .mono-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:.8rem; }
+    .brief-card h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin-bottom: 1rem;
+      text-wrap: balance;
+    }
+    .brief-card p { font-size: .88rem; color: var(--on-surface-muted); line-height: 1.85; }
+
+    /* VISUAL BLOCK */
+    .visual-block {
+      background: var(--surface-high);
+      border-radius: 20px;
+      padding: 2rem 2.4rem;
+      margin-bottom: 5rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+    }
+    .visual-block .block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .visual-block h3 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .visual-block .block-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-top: .2rem;
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-top: 2rem; }
+    @media (max-width: 700px) { .stat-grid { grid-template-columns: 1fr 1fr; } }
+    .stat-box { background: var(--surface-container); border-radius: 14px; padding: 1.2rem 1rem; }
+    .stat-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:.5rem; }
+    .stat-val { font-family:'Fraunces',serif; font-size:1.7rem; font-weight:900; color:var(--on-surface); }
+    .stat-val.risk { color: var(--risk-text); }
+
+    /* PIPELINE STAGES */
+    .pipeline-stages {
+      display: flex;
+      align-items: flex-start;
+      gap: .5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .pipeline-stage {
+      flex: 1;
+      min-width: 140px;
+      background: var(--surface-high);
+      border-radius: 14px;
+      padding: 1rem 1.1rem;
+      box-shadow: 0 2px 20px rgba(52,50,45,.04);
+    }
+    .ps-num {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .12em;
+      color: var(--on-surface-muted);
+      margin-bottom: .3rem;
+    }
+    .ps-label {
+      font-family: 'Fraunces', serif;
+      font-size: .92rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-bottom: .3rem;
+    }
+    .ps-desc {
+      font-size: .74rem;
+      color: var(--on-surface-muted);
+      line-height: 1.6;
+    }
+    .pipeline-arrow {
+      font-family: 'DM Mono', monospace;
+      font-size: .9rem;
+      color: var(--on-surface-faint);
+      padding-top: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    /* INSIGHT SECTION */
+    .insight-section {
+      margin-bottom: 5rem;
+    }
+    .insight-section .mono-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:1.2rem; display:block; }
+    .insight-section h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin-bottom: 2.5rem;
+      text-wrap: balance;
+    }
+    .insight-grid { display: flex; flex-direction: column; gap: 1rem; }
+    .insight-card {
+      background: var(--surface-high);
+      border-radius: 18px;
+      padding: 1.6rem 1.8rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.2rem;
+      align-items: start;
+      transition: transform .22s ease, box-shadow .22s ease;
+    }
+    .insight-card:hover { transform: translateY(-2px); box-shadow: 0 8px 60px rgba(52,50,45,.08); }
+    .insight-num {
+      font-family: 'Fraunces', serif;
+      font-size: 2.8rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--on-surface-faint);
+    }
+    .insight-finding {
+      font-size: .82rem;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: .04em;
+      color: var(--primary);
+      margin-bottom: .4rem;
+      text-transform: uppercase;
+    }
+    .insight-headline {
+      font-family: 'Fraunces', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-bottom: .5rem;
+      line-height: 1.3;
+    }
+    .insight-implication {
+      font-size: .84rem;
+      color: var(--on-surface-muted);
+      line-height: 1.8;
+    }
+    .insight-implication strong { font-weight: 600; color: var(--on-surface); }
+
+    /* IMAGES */
+    .img-placeholder {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-top: 1.2rem;
+      position: relative;
+      background: var(--surface-high);
+      box-shadow: 0 4px 30px rgba(52,50,45,.04);
+    }
+    .img-placeholder img {
+      width: 100%;
+      display: block;
+    }
+    .img-placeholder .img-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      padding: 2.8rem 2rem;
+      text-align: center;
+    }
+    .img-empty-icon {
+      font-size: 1.6rem;
+      opacity: .35;
+    }
+    .img-empty-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--on-surface-faint);
+    }
+    .img-empty-hint {
+      font-size: .75rem;
+      color: var(--on-surface-faint);
+      line-height: 1.6;
+      max-width: 300px;
+    }
+    .img-caption {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .08em;
+      color: var(--on-surface-muted);
+      margin-top: .6rem;
+      text-align: center;
+    }
+
+    /* CODE BLOCK */
+    .code-section { margin-bottom: 5rem; }
+    .code-section .mono-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:1.2rem; display:block;}
+    .code-section h2 { font-family:'Fraunces',serif; font-size:1.5rem; font-weight:700; color:var(--on-surface); margin-bottom:.6rem; }
+    .code-section .code-sub { font-size:.84rem; color:var(--on-surface-muted); margin-bottom:1.5rem; line-height:1.7; }
+    .code-wrap { background: #1C1917; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 40px rgba(52,50,45,.12); }
+    .code-bar { display:flex; align-items:center; gap:.5rem; padding:.8rem 1.2rem; background:#28231F; }
+    .code-dot { width:10px; height:10px; border-radius:50%; }
+    .cd-red { background:#FF5F57; } .cd-yellow { background:#FEBC2E; } .cd-green { background:#28C840; }
+    .code-filename { font-family:'DM Mono',monospace; font-size:.65rem; color:#8A8480; margin-left:.5rem; }
+    .code-wrap pre { padding:1.5rem 1.8rem; overflow-x:auto; font-family:'DM Mono',monospace; font-size:.78rem; line-height:1.8; color:#E2D9D4; margin:0; }
+    .tok-kw  { color: #D8A0B0; }
+    .tok-fn  { color: #96CEFF; }
+    .tok-str { color: #A8D8A8; }
+    .tok-num { color: #F5C842; }
+    .tok-cm  { color: #6B6560; font-style: italic; }
+    .tok-op  { color: #C4DCEE; }
+
+    /* IMPACT TABLE */
+    .impact-section { margin-bottom:5rem; }
+    .impact-section .mono-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:1rem; display:block; }
+    .impact-section h2 { font-family:'Fraunces',serif; font-size:1.5rem; font-weight:700; color:var(--on-surface); margin-bottom:.5rem; }
+    .impact-intro { font-size:.88rem; color:var(--on-surface-muted); margin-bottom:1.8rem; line-height:1.75; max-width:700px; }
+    .impact-table-wrap { overflow-x:auto; }
+    .impact-table { width:100%; border-collapse:separate; border-spacing:0 .5rem; }
+    .impact-table thead tr th { font-family:'DM Mono',monospace; font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; color:var(--on-surface-muted); font-weight:400; padding:.5rem 1.2rem; text-align:left; }
+    .impact-table tbody tr td { padding:1rem 1.2rem; font-size:.83rem; color:var(--on-surface); background:var(--surface-high); box-shadow:0 2px 20px rgba(52,50,45,.04); }
+    .impact-table tbody tr td:first-child { border-radius:12px 0 0 12px; font-weight:600; }
+    .impact-table tbody tr td:last-child { border-radius:0 12px 12px 0; }
+    .winner-row td { background:var(--primary-container) !important; }
+    .winner-row td:first-child { color:var(--primary); }
+    .metric-win { font-family:'Fraunces',serif; font-weight:700; color:#2D6047; font-size:1.05rem; }
+    .metric-loss { color:var(--on-surface-muted); }
+    .reasoning { font-size:.75rem; color:var(--on-surface-muted); line-height:1.6; margin-top:.3rem; }
+
+    /* BUSINESS RECS */
+    .rec-section { margin-bottom:5rem; }
+    .rec-section .mono-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:1rem; display:block; }
+    .rec-section h2 { font-family:'Fraunces',serif; font-size:clamp(1.4rem,2.5vw,2rem); font-weight:700; color:var(--on-surface); margin-bottom:2rem; }
+    .rec-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    @media (max-width:620px) { .rec-grid { grid-template-columns:1fr; } }
+    .rec-card { background:var(--surface-high); border-radius:18px; padding:1.5rem 1.7rem; box-shadow:0 4px 40px rgba(52,50,45,.05); }
+    .rec-tag { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; color:var(--primary); margin-bottom:.5rem; display:block; }
+    .rec-title { font-family:'Fraunces',serif; font-size:.98rem; font-weight:700; color:var(--on-surface); margin-bottom:.5rem; line-height:1.3; }
+    .rec-body { font-size:.8rem; color:var(--on-surface-muted); line-height:1.75; }
+    .rec-body strong { font-weight:600; color:var(--on-surface); }
+    .rec-card--full { grid-column:1/-1; }
+
+    /* PROCESS */
+    .process-section { margin-bottom:5rem; }
+    .process-section .col-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:2rem; display:block; }
+    .process-section h2 { font-family:'Fraunces',serif; font-size:clamp(1.4rem,2.5vw,2rem); font-weight:700; line-height:1.2; color:var(--on-surface); margin-bottom:2rem; }
+    .process-steps { display:flex; flex-direction:column; gap:1.4rem; }
+    .process-step { display:flex; gap:1.1rem; }
+    .step-num { font-family:'DM Mono',monospace; font-size:.65rem; color:var(--on-surface-muted); min-width:24px; padding-top:.15rem; flex-shrink:0; }
+    .step-content h4 { font-size:.88rem; font-weight:600; color:var(--on-surface); margin-bottom:.3rem; }
+    .step-content p { font-size:.8rem; color:var(--on-surface-muted); line-height:1.75; }
+
+    /* PAGE NAV */
+    .page-footer-nav { display:flex; justify-content:space-between; align-items:center; padding:3rem 0 4rem; }
+    .pfn-btn { display:inline-flex; align-items:center; gap:.5rem; padding:.65rem 1.4rem; border-radius:9999px; font-size:.78rem; font-weight:500; text-decoration:none; transition:all .2s ease; }
+    .pfn-ghost { background:transparent; color:var(--on-surface-muted); outline:1px solid var(--ghost-border); }
+    .pfn-ghost:hover { color:var(--on-surface); background:var(--surface-container); }
+    .pfn-primary { background:var(--on-surface); color:var(--surface); }
+    .pfn-primary:hover { background:#2A2720; }
+
+    /* RESPONSIVE */
+    @media (max-width:720px) {
+      body { padding:0 1.2rem; }
+      .brief-grid { grid-template-columns:1fr; gap:2rem; }
+      .insight-card { grid-template-columns:1fr; }
+      .insight-num { font-size:1.6rem; }
+    }
+    @media (max-width:480px) { .hero-h1 { font-size:2.4rem; } }
+
+    /* ANIMATION */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation:fadeUp .6s ease both; }
+    .delay-1 { animation-delay:.1s; } .delay-2 { animation-delay:.2s; } .delay-3 { animation-delay:.3s; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="top-nav fade-up">
+    <a href="projects-gallery.html" class="nav-back">← All Projects</a>
+    <div class="nav-title">Telecom Customer Churn Prediction</div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero-card fade-up delay-1">
+    <div class="cs-chip">Project 06 · SSIM916 · Individual · University of Exeter</div>
+    <h1 class="hero-h1">Predicting Churn<br><em>Before It Happens.</em></h1>
+    <p class="hero-sub">7,043 telecom customers. Six behavioral signals. One model that catches 80% of at-risk customers before they leave.</p>
+  </section>
+
+  <!-- TENSION BANNER -->
+  <div class="tension-banner fade-up delay-2">
+    <div class="tension-icon">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <circle cx="10" cy="10" r="9" stroke="#8F3A3A" stroke-width="1.5"/>
+        <line x1="10" y1="6" x2="10" y2="11" stroke="#8F3A3A" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="10" cy="13.5" r="0.8" fill="#8F3A3A"/>
+      </svg>
+    </div>
+    <div class="tension-body">
+      <div class="tension-label">The Business Problem</div>
+      <p>Acquiring a new telecom customer costs significantly more than retaining an existing one. Yet most churn models optimise for <strong>Accuracy</strong>, which is misleading on imbalanced data: a model that always predicts "No Churn" scores 73.5% accuracy by doing nothing. The real cost is a <strong>False Negative</strong>, a churner you failed to catch. This project reframes the objective around <strong>Recall</strong>, the metric that actually protects revenue.</p>
+    </div>
+  </div>
+
+  <!-- BRIEF GRID -->
+  <section class="brief-grid fade-up delay-2">
+    <div class="project-id">
+      <div class="mono-label">Project</div>
+      <div class="proj-num">No. 06</div>
+      <div class="meta-block">
+        <div class="mono-label">Context</div>
+        <div class="meta-val">MSc SSIM916 / University of Exeter</div>
+      </div>
+      <div class="meta-block">
+        <div class="mono-label">Disciplines</div>
+        <div class="disciplines">
+          <span class="disc-chip">EDA</span>
+          <span class="disc-chip">Feature Engineering</span>
+          <span class="disc-chip">Logistic Regression</span>
+          <span class="disc-chip">Random Forest</span>
+          <span class="disc-chip">Scikit-Learn</span>
+        </div>
+      </div>
+      <div class="meta-block">
+        <div class="mono-label">Role</div>
+        <div class="meta-val">Solo analyst, end to end</div>
+      </div>
+    </div>
+
+    <div class="brief-card">
+      <span class="mono-label">The Brief</span>
+      <h2>Which customer characteristics predict churn, and how reliably can we act on them?</h2>
+      <p>The IBM Telco dataset contains 7,043 customers across 21 features spanning demographics, account type, service subscriptions, and billing. The target variable is binary: churned or retained. With a 26.5% churn rate, the dataset is inherently imbalanced, making metric selection and class-weight handling as important as model choice. The core question: which behavioral signals matter most, and can a model catch 4 in 5 churners before they leave?</p>
+      <div style="margin-top:1.8rem;">
+        <a href="https://github.com/Averydo23/SSIM916-Problem-Set-1/tree/main" target="_blank" style="display:inline-flex;align-items:center;gap:.5rem;background:var(--on-surface);color:var(--surface);padding:.75rem 1.6rem;border-radius:999px;text-decoration:none;font-size:.8rem;font-weight:500;transition:background .2s ease;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.45-1.15-1.11-1.46-1.11-1.46-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/></svg>
+          View GitHub Repository
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATASET OVERVIEW -->
+  <section class="visual-block fade-up delay-3">
+    <div class="block-header" style="margin-bottom:0;">
+      <div>
+        <h3>IBM Telco Dataset: Structure at a Glance</h3>
+        <div class="block-sub">Exploratory Data Analysis · Before any modelling</div>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-label">Total Customers</div>
+        <div class="stat-val">7,043</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Churn Rate</div>
+        <div class="stat-val risk">26.5%</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Features</div>
+        <div class="stat-val">21</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Final Model Features</div>
+        <div class="stat-val">7</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Model Recall</div>
+        <div class="stat-val">80.2%</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDA PIPELINE OVERVIEW -->
+  <section style="margin-bottom:4rem;" class="fade-up delay-3">
+    <span style="font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--on-surface-muted);margin-bottom:1rem;display:block;">EDA Process</span>
+    <h2 style="font-family:'Fraunces',serif;font-size:clamp(1.4rem,2.5vw,2rem);font-weight:700;color:var(--on-surface);margin-bottom:1.5rem;">From raw data to predictive signal.</h2>
+    <div class="pipeline-stages">
+      <div class="pipeline-stage">
+        <div class="ps-num">01</div>
+        <div class="ps-label">Distribution Audit</div>
+        <div class="ps-desc">Churn rate, class balance, null values, type errors</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-stage">
+        <div class="ps-num">02</div>
+        <div class="ps-label">Behavioral Profiling</div>
+        <div class="ps-desc">6 key variables charted against churn outcome</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-stage">
+        <div class="ps-num">03</div>
+        <div class="ps-label">Correlation Matrix</div>
+        <div class="ps-desc">Feature selection: reduce to 7 high-signal predictors</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-stage">
+        <div class="ps-num">04</div>
+        <div class="ps-label">Feature Engineering</div>
+        <div class="ps-desc">EarlyStage flag: tenure ≤ 20 months = high-risk window</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEY EDA INSIGHTS -->
+  <section class="insight-section fade-up delay-3">
+    <span class="mono-label">EDA Findings</span>
+    <h2>Six signals that separate churners from loyal customers.</h2>
+
+    <div class="insight-grid">
+
+      <!-- 01 TENURE -->
+      <div class="insight-card">
+        <div class="insight-num">01</div>
+        <div class="insight-body">
+          <div class="insight-finding">Tenure · Critical Window</div>
+          <div class="insight-headline">Churners leave early. The first 20 months are the danger zone.</div>
+          <p class="insight-implication">A boxplot of tenure vs churn reveals that churned customers have a median tenure of just <strong>~10 months</strong>, compared to ~38 months for retained customers. The drop-off is steep: churn is heavily concentrated in the first 0–30 months of the customer lifecycle. This directly informed the creation of an <strong>EarlyStage binary feature</strong> (tenure ≤ 20 months), converting a continuous EDA observation into a high-signal predictive flag. Business implication: onboarding experience and early-stage engagement are the highest-leverage retention points.</p>
+        </div>
+      </div>
+
+      <!-- IMAGE: Tenure Boxplot -->
+      <div>
+        <div class="img-placeholder">
+          <img src="assets/project-6/Image 1.png" alt="Tenure vs Churn Boxplot" loading="lazy">
+        </div>
+        <span class="img-caption">Tenure vs Churn · Churned median = ~10 months · Retained median = ~38 months · First 20 months = high-risk window</span>
+      </div>
+
+      <!-- 02 CONTRACT -->
+      <div class="insight-card">
+        <div class="insight-num">02</div>
+        <div class="insight-body">
+          <div class="insight-finding">Contract Type · Strongest Predictor</div>
+          <div class="insight-headline">Month-to-month contracts generate 34× more churn than two-year contracts.</div>
+          <p class="insight-implication">Month-to-month customers account for <strong>1,655 churned cases</strong>. One-year contracts: 166. Two-year contracts: just 48. The pattern is unambiguous, commitment level is the single most powerful retention lever in this dataset. For business, this has a direct commercial translation: a migration campaign targeting month-to-month customers toward annual contracts is likely the highest-ROI retention intervention available. One-hot encoding of contract type was included in the final feature set to explicitly capture this contrast.</p>
+        </div>
+      </div>
+
+      <!-- IMAGE: Contract Countplot -->
+      <div>
+        <div class="img-placeholder">
+          <img src="assets/project-6/Image-4.png" alt="Contract and Payment Method vs Churn" loading="lazy">
+        </div>
+        <span class="img-caption">Contract vs Churn · Month-to-month: 1,655 churned · One-year: 166 · Two-year: 48</span>
+      </div>
+
+      <!-- 03 INTERNET SERVICE -->
+      <div class="insight-card">
+        <div class="insight-num">03</div>
+        <div class="insight-body">
+          <div class="insight-finding">Internet Service · Pricing Pressure</div>
+          <div class="insight-headline">Fiber optic customers churn at nearly 3× the rate of DSL users.</div>
+          <p class="insight-implication">Fiber optic accounts for <strong>1,297 churned customers</strong>, nearly triple DSL users. This group is also correlated with high monthly charges (median ~$80 vs ~$65 for retained customers), suggesting the problem is either <strong>price sensitivity at the premium tier</strong> or unmet expectations around service quality. Customers paying more and receiving inconsistent experience are the most likely to compare alternatives. Business implication: fiber optic retention requires a different value proposition, either service reliability guarantees or tiered pricing that better reflects perceived value.</p>
+        </div>
+      </div>
+
+      <!-- IMAGE: Internet Service Countplot -->
+      <div>
+        <div class="img-placeholder">
+          <img src="assets/project-6/Image 3.png" alt="Internet Service vs Churn" loading="lazy">
+        </div>
+        <span class="img-caption">Internet Service vs Churn · Fiber optic churned: 1,297 · ~3× DSL churn volume · Associated with monthly charges median ~$80</span>
+      </div>
+
+      <!-- 04 PAYMENT METHOD -->
+      <div class="insight-card">
+        <div class="insight-num">04</div>
+        <div class="insight-body">
+          <div class="insight-finding">Payment Method · Behavioural Signal</div>
+          <div class="insight-headline">Electronic check users churn at more than triple the rate of any other payment method.</div>
+          <p class="insight-implication">Electronic check recorded <strong>1,071 churned customers</strong>, more than triple credit card, bank transfer, or mailed check. This likely reflects a customer profile that has not automated their billing, indicating lower engagement and a weaker lock-in to the service. Customers who haven't set up auto-pay are also easier to cancel, there's no friction in the offboarding process. Business implication: proactively migrating electronic check customers to auto-pay (credit card or bank transfer) reduces both payment failure risk and churn probability simultaneously.</p>
+        </div>
+      </div>
+
+      <!-- IMAGE: Payment Method Countplot -->
+      <div>
+        <div class="img-placeholder">
+          <img src="assets/project-6/Image-4.png" alt="Payment Method vs Churn" loading="lazy">
+        </div>
+        <span class="img-caption">Payment Method vs Churn · Electronic check: 1,071 churned · &gt;3× any other method · Low engagement signal</span>
+      </div>
+
+      <!-- 05 ADD-ON SERVICES -->
+      <div class="insight-card">
+        <div class="insight-num">05</div>
+        <div class="insight-body">
+          <div class="insight-finding">Add-on Services · Ecosystem Lock-in</div>
+          <div class="insight-headline">Customers without security and support add-ons churn at significantly higher volumes. The product ecosystem is the moat.</div>
+          <p class="insight-implication">Across all four add-on categories, <strong>OnlineSecurity, TechSupport, OnlineBackup, DeviceProtection</strong>, customers who do not subscribe show dramatically higher churn volumes compared to those who do. These services increase perceived switching cost: a customer using four bundled add-ons has more to lose by leaving than a customer using only core connectivity. Business implication: a strategic upsell of at least one add-on service to new customers within the first 6 months of tenure would significantly reduce early-stage attrition, the highest-risk period identified in insight 01.</p>
+        </div>
+      </div>
+
+      <!-- IMAGE: Add-on Services 2x3 Grid -->
+      <div>
+        <div class="img-placeholder">
+          <img src="assets/project-6/Image 5.png" alt="Add-on Services vs Churn Grid" loading="lazy">
+        </div>
+        <span class="img-caption">Add-on Services vs Churn · Pattern consistent across all 4 security/support services · No subscription = significantly higher churn volume</span>
+      </div>
+
+      <!-- 06 MONTHLY CHARGES + DEMOGRAPHICS -->
+      <div class="insight-card">
+        <div class="insight-num">06</div>
+        <div class="insight-body">
+          <div class="insight-finding">Charges + Demographics · Context</div>
+          <div class="insight-headline">High-value customers churn more. Customers without social ties churn more. Gender is irrelevant.</div>
+          <p class="insight-implication">Monthly charges boxplot shows churned customers pay a higher median (<strong>~$80</strong>) vs retained (~$65), confirming that churn is concentrated among the highest-paying segment, amplifying revenue loss per churner. Demographically, customers <strong>without partners or dependents</strong> show higher attrition rates, likely reflecting lower switching costs and less embedded lifestyle integration. Critically, <strong>gender shows no significant correlation with churn</strong> and was dropped from the final feature set, a useful reminder that not every variable in a dataset is signal. SeniorCitizen showed a slight elevated rate but was not included in the final 7-feature selection.</p>
+        </div>
+      </div>
+
+      <!-- IMAGE: Monthly Charges Boxplot -->
+      <div>
+        <div class="img-placeholder">
+          <img src="assets/project-6/Image 6.png" alt="Monthly Charges vs Churn Boxplot" loading="lazy">
+        </div>
+        <span class="img-caption">Monthly Charges vs Churn · Churners median ~$80 vs retained ~$65 · Gender: no churn correlation · Partner/Dependents: higher social ties = lower churn</span>
+      </div>
+
+      <!-- CORRELATION HEATMAP -->
+      <div style="grid-column:1/-1;">
+        <div class="img-placeholder">
+          <img src="assets/project-6/Image 7.png" alt="Correlation Heatmap Feature Selection" loading="lazy">
+        </div>
+        <span class="img-caption">Correlation matrix · Features with |corr| &gt; 0.3 vs Churn · Basis for final 7-feature selection · tenure, Contract_M2M, Contract_TwoYear, InternetService_Fiber, PaymentMethod_ElecCheck, MonthlyCharges, OnlineSecurity</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PREPROCESSING + FEATURE ENGINEERING CODE -->
+  <section class="impact-section fade-up delay-3">
+    <span class="mono-label">Preprocessing & Feature Engineering</span>
+    <h2>Converting EDA insight into model-ready signals.</h2>
+    <p class="impact-intro">Three preprocessing decisions directly flow from EDA findings: type correction for TotalCharges, the EarlyStage binary feature from tenure analysis, and the final 7-feature selection from the correlation matrix. Each decision is traceable back to a specific EDA observation.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <div class="code-dot cd-red"></div>
+        <div class="code-dot cd-yellow"></div>
+        <div class="code-dot cd-green"></div>
+        <span class="code-filename">preprocessing_feature_engineering.py</span>
+      </div>
+      <pre><code><span class="tok-cm"># ── Data Quality Fix ────────────────────────────────────────</span>
+<span class="tok-cm"># TotalCharges stored as object; 11 missing values = customers with no charges yet</span>
+df[<span class="tok-str">'TotalCharges'</span>] = pd.to_numeric(df[<span class="tok-str">'TotalCharges'</span>], errors=<span class="tok-str">'coerce'</span>).fillna(<span class="tok-num">0</span>)
+
+<span class="tok-cm"># ── Label Encoding (binary features) ────────────────────────</span>
+binary_cols = [<span class="tok-str">'Partner'</span>, <span class="tok-str">'Dependents'</span>, <span class="tok-str">'PhoneService'</span>, <span class="tok-str">'PaperlessBilling'</span>, <span class="tok-str">'Churn'</span>]
+<span class="tok-kw">for</span> col <span class="tok-kw">in</span> binary_cols:
+    df[col] = df[col].map({<span class="tok-str">'Yes'</span>: <span class="tok-num">1</span>, <span class="tok-str">'No'</span>: <span class="tok-num">0</span>})
+
+<span class="tok-cm"># ── One-Hot Encoding (multi-class — avoids ordinal implication) ──</span>
+df = pd.get_dummies(df, columns=[<span class="tok-str">'Contract'</span>, <span class="tok-str">'PaymentMethod'</span>,
+                                  <span class="tok-str">'InternetService'</span>], drop_first=<span class="tok-kw">False</span>)
+
+<span class="tok-cm"># ── Feature Engineering: EarlyStage flag ────────────────────</span>
+<span class="tok-cm"># EDA finding: median churner tenure = ~10 months. First 20 months = high-risk window.</span>
+df[<span class="tok-str">'EarlyStage'</span>] = (df[<span class="tok-str">'tenure'</span>] &lt;= <span class="tok-num">20</span>).astype(int)
+
+<span class="tok-cm"># ── Final Feature Selection (7 features from correlation matrix) ─</span>
+features = [
+    <span class="tok-str">'tenure'</span>,                        <span class="tok-cm"># preferred over EarlyStage to reduce multicollinearity</span>
+    <span class="tok-str">'MonthlyCharges'</span>,
+    <span class="tok-str">'Contract_Month-to-month'</span>,        <span class="tok-cm"># highest churn risk group</span>
+    <span class="tok-str">'Contract_Two year'</span>,              <span class="tok-cm"># most stable group — captures contrast</span>
+    <span class="tok-str">'InternetService_Fiber optic'</span>,
+    <span class="tok-str">'PaymentMethod_Electronic check'</span>,
+    <span class="tok-str">'OnlineSecurity_No'</span>
+]
+
+X = df[features]
+y = df[<span class="tok-str">'Churn'</span>]
+
+<span class="tok-cm"># Train/test split: stratified 80/20 to preserve 26.5% churn ratio in both sets</span>
+<span class="tok-op">X_train</span>, <span class="tok-op">X_test</span>, <span class="tok-op">y_train</span>, <span class="tok-op">y_test</span> = train_test_split(
+    X, y, test_size=<span class="tok-num">0.2</span>, random_state=<span class="tok-num">42</span>, stratify=y
+)</code></pre>
+    </div>
+  </section>
+
+  <!-- MODEL COMPARISON -->
+  <section class="impact-section fade-up delay-3">
+    <span class="mono-label">Predictive Modeling</span>
+    <h2>Optimising for Recall, not Accuracy.</h2>
+    <p class="impact-intro">On imbalanced data (26.5% churn), Accuracy is a misleading metric, a model predicting "No Churn" every time scores 73.5%. The decisive metric is <strong>Recall</strong>: how many true churners does the model catch? In this business context, a missed churner (False Negative) is revenue permanently lost. An unnecessary retention offer (False Positive) costs a fraction of that.</p>
+
+    <div class="impact-table-wrap">
+      <table class="impact-table">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Accuracy</th>
+            <th>Precision</th>
+            <th>Recall ↑</th>
+            <th>F1-Score</th>
+            <th>ROC-AUC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Random Forest (Challenger)</td>
+            <td>0.7828</td>
+            <td>0.6097</td>
+            <td class="metric-loss">0.5053</td>
+            <td>0.5526</td>
+            <td>0.8127</td>
+          </tr>
+          <tr class="winner-row">
+            <td>Logistic Regression ✓ Selected</td>
+            <td>0.7374</td>
+            <td>0.5034</td>
+            <td class="metric-win">0.8021</td>
+            <td class="metric-win">0.6186</td>
+            <td class="metric-win">0.8373</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <div class="code-dot cd-red"></div>
+        <div class="code-dot cd-yellow"></div>
+        <div class="code-dot cd-green"></div>
+        <span class="code-filename">logistic_regression_cv.py</span>
+      </div>
+      <pre><code><span class="tok-cm"># class_weight='balanced' penalises False Negatives — critical on 26.5% minority class</span>
+<span class="tok-op">lr_model</span> = <span class="tok-fn">LogisticRegression</span>(<span class="tok-op">class_weight</span>=<span class="tok-str">'balanced'</span>, <span class="tok-op">random_state</span>=<span class="tok-num">42</span>, <span class="tok-op">max_iter</span>=<span class="tok-num">1000</span>)
+
+<span class="tok-cm"># StandardScaler fitted on train only — prevents data leakage into test set</span>
+<span class="tok-op">scaler</span> = <span class="tok-fn">StandardScaler</span>()
+<span class="tok-op">X_train_scaled</span> = scaler.<span class="tok-fn">fit_transform</span>(<span class="tok-op">X_train</span>)
+<span class="tok-op">X_test_scaled</span>  = scaler.<span class="tok-fn">transform</span>(<span class="tok-op">X_test</span>)
+
+<span class="tok-cm"># 5-fold stratified cross-validation — maintains churn ratio across all folds</span>
+<span class="tok-op">cv_results</span> = <span class="tok-fn">cross_validate</span>(
+    <span class="tok-op">lr_model</span>, <span class="tok-op">X_train_scaled</span>, <span class="tok-op">y_train</span>, <span class="tok-op">cv</span>=<span class="tok-num">5</span>,
+    <span class="tok-op">scoring</span>=[<span class="tok-str">'recall'</span>, <span class="tok-str">'f1'</span>, <span class="tok-str">'roc_auc'</span>]
+)
+<span class="tok-cm"># LR Recall across folds: 0.795 ± 0.020  (vs RF: 0.494 ± 0.029)</span>
+<span class="tok-cm"># Lower SD = more stable generalisation on unseen customer data</span></code></pre>
+    </div>
+
+    <!-- Cross-validation boxplot image -->
+    <div style="margin-top:1.5rem;">
+      <div class="img-placeholder">
+          <img src="assets/project-6/Image 8.png" alt="Cross-Validation Stability Comparison" loading="lazy">
+      </div>
+      <span class="img-caption">5-Fold Cross-Validation · LR Recall: 0.795 ± 0.020 vs RF: 0.494 ± 0.029 · Tighter box = more stable generalisation</span>
+    </div>
+
+    <!-- Feature importance image -->
+    <div style="margin-top:1.5rem;">
+      <div class="img-placeholder">
+          <img src="assets/project-6/Image 9.png" alt="Feature Importances Strategic Drivers of Churn" loading="lazy">
+      </div>
+      <span class="img-caption">Random Forest Feature Importances · tenure & MonthlyCharges top-ranked · Contract_Month-to-month third · Confirms EDA feature selection rationale</span>
+    </div>
+  </section>
+
+  <!-- BUSINESS RECOMMENDATIONS -->
+  <section class="impact-section fade-up delay-3">
+    <span class="mono-label">Business Impact</span>
+    <h2>From Insight to Action</h2>
+    <p class="impact-intro">Five actionable recommendations derived directly from EDA findings and model results, each mapped to a specific churn driver identified in this analysis.</p>
+
+    <table class="impact-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Finding</th>
+          <th>Recommended Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Contract migration</td>
+          <td>
+            <div>Month-to-month = 1,655 churned (88% of all churn)</div>
+            <div class="reasoning">Highest-risk contract type × highest-risk tenure window.</div>
+          </td>
+          <td>Proactive outreach: discounted annual contract offer within months 3–6 of tenure</td>
+        </tr>
+        <tr>
+          <td>Onboarding</td>
+          <td>
+            <div>Median churner tenure = 10 months, first 20 months = danger zone</div>
+            <div class="reasoning">Product never gets a chance to demonstrate long-term value.</div>
+          </td>
+          <td>Structured early engagement: check-ins at month 1, 3, 6 + upsell one add-on within first quarter</td>
+        </tr>
+        <tr>
+          <td>Product ecosystem</td>
+          <td>
+            <div>Fiber optic churn 3× DSL, no OnlineSecurity = significantly higher churn</div>
+            <div class="reasoning">Premium customers paying more but getting less perceived value.</div>
+          </td>
+          <td>Bundle free 3-month OnlineSecurity trial into fiber optic onboarding</td>
+        </tr>
+        <tr>
+          <td>Billing friction</td>
+          <td>
+            <div>Electronic check users: 1,071 churned (3× any other method)</div>
+            <div class="reasoning">Low engagement signal, no auto-pay friction in offboarding.</div>
+          </td>
+          <td>Auto-pay migration campaign with one-month bill credit incentive</td>
+        </tr>
+        <tr>
+          <td>Model deployment</td>
+          <td>
+            <div>LR Recall = 80.2%, catches 4 in 5 churners before they leave</div>
+            <div class="reasoning">Interpretable coefficients allow tailored retention conversations.</div>
+          </td>
+          <td>Monthly batch scoring pipeline, flag top 10–15% at-risk customers for retention team</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- PROCESS + LIMITATIONS -->
+  <section class="process-section fade-up delay-3">
+    <span class="col-label">Reflection & Limitations</span>
+    <h2>What the model does well, and where it falls short.</h2>
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h4>Hyperparameter Tuning Gap</h4>
+          <p>Random Forest used manually set parameters (200 trees, entropy criterion) without GridSearchCV or RandomizedSearchCV. The model's underperformance relative to Logistic Regression may partly reflect suboptimal defaults rather than a genuine inferiority of the method. Future work should tune RF with GridSearchCV optimising directly on Recall or F1 before drawing comparative conclusions.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h4>Threshold Optimisation</h4>
+          <p>The model currently uses a default 0.5 decision threshold. Plotting the Precision-Recall curve using <code>predict_proba</code> outputs and lowering the threshold to 0.35–0.40 would substantially boost Recall at a minor Precision cost, justified by the asymmetric cost of False Negatives in this business context. This is a trivial implementation change with meaningful business impact.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h4>Cross-sectional Dataset Limitation</h4>
+          <p>The IBM Telco dataset is a static snapshot, it records customer state at one point in time rather than capturing dynamic behavioural change over time. A longitudinal dataset tracking monthly service usage, support tickets, and billing changes would significantly improve the model's ability to detect pre-churn signals before they materialise.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h4>Future Stack: XGBoost + GridSearchCV</h4>
+          <p>Gradient Boosting (XGBoost) repeatedly corrects prediction errors rather than averaging independent trees, consistently outperforming Random Forest on imbalanced tabular data. Combined with GridSearchCV optimising directly on Recall or F1, this represents the most promising next step for improving both performance ceiling and business deployability.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE NAV -->
+  <nav class="page-footer-nav fade-up">
+    <a href="projects-gallery.html" class="pfn-btn pfn-ghost">← All Projects</a>
+  </nav>
+
+</body>
+</html>

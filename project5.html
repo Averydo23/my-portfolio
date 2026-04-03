@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sentiment Intelligence, Avery Do</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Sora:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface:           #FEF8F3;
+      --surface-low:       #F8F3ED;
+      --surface-container: #F2EDE8;
+      --surface-high:      #FFFFFF;
+      --on-surface:        #34322D;
+      --on-surface-muted:  #8A8480;
+      --on-surface-faint:  #B6B1AA;
+      --primary:           #775757;
+      --primary-dim:       #6A4B4C;
+      --primary-container: #F5CACA;
+      --on-primary:        #FFFFFF;
+      --card-rose:         #F2C8C8;
+      --card-lav:          #D8D0F0;
+      --card-mint:         #C6E8D4;
+      --card-sky:          #C4DCEE;
+      --card-yellow:       #F5E6C0;
+      --card-peach:        #F5D4BC;
+      --ghost-border: rgba(182, 177, 170, 0.18);
+      --risk-red: #E8C4C4;
+      --risk-text: #6B3535;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    body {
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* NAV */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.8rem 0 2.5rem;
+    }
+    .nav-back {
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .1em;
+      color: var(--on-surface-muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      transition: color .2s ease;
+    }
+    .nav-back:hover { color: var(--on-surface); }
+    .nav-title {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+    }
+
+    /* HERO */
+    .hero-card {
+      border-radius: 24px;
+      padding: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3.5rem);
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+      background: var(--card-lav); /* Changed to lavender for NLP specific */
+    }
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      pointer-events: none;
+    }
+    .cs-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: .35rem 1rem;
+      background: rgba(255,255,255,.55);
+      backdrop-filter: blur(8px);
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+      margin-bottom: 1.8rem;
+    }
+    .hero-h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(3rem, 6vw, 5.2rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -.03em;
+      color: var(--on-surface);
+      margin-bottom: 1.2rem;
+      text-wrap: balance;
+    }
+    .hero-h1 em { font-style: italic; }
+    .hero-sub {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(.95rem, 1.5vw, 1.2rem);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--on-surface-muted);
+      max-width: 520px;
+      line-height: 1.6;
+      text-wrap: balance;
+    }
+
+    /* TENSION BANNER */
+    .tension-banner {
+      background: var(--risk-red);
+      border-radius: 16px;
+      padding: 1.4rem 1.8rem;
+      margin-bottom: 5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .tension-icon {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      margin-top: .15rem;
+    }
+    .tension-body { flex: 1; }
+    .tension-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--risk-text);
+      margin-bottom: .35rem;
+      opacity: .8;
+    }
+    .tension-body p {
+      font-size: .88rem;
+      color: var(--risk-text);
+      line-height: 1.7;
+    }
+    .tension-body strong { font-weight: 600; }
+
+    /* BRIEF GRID */
+    .brief-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 3rem;
+      margin-bottom: 5rem;
+      align-items: start;
+    }
+    .project-id .mono-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: .3rem;
+    }
+    .project-id .proj-num {
+      font-family: 'Fraunces', serif;
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1;
+      margin-bottom: 1.4rem;
+    }
+    .project-id .meta-block { margin-bottom: 1rem; }
+    .project-id .meta-val { font-weight: 600; font-size: .85rem; color: var(--on-surface); }
+    .disciplines { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .45rem; }
+    .disc-chip {
+      padding: .2rem .65rem;
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .06em;
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .brief-card {
+      background: var(--surface-high);
+      border-radius: 20px;
+      padding: 2.2rem 2.4rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+    }
+    .brief-card .mono-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:.8rem; }
+    .brief-card h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin-bottom: 1rem;
+      text-wrap: balance;
+    }
+    .brief-card p { font-size: .88rem; color: var(--on-surface-muted); line-height: 1.85; }
+
+    /* VISUAL BLOCK */
+    .visual-block {
+      background: var(--surface-high);
+      border-radius: 20px;
+      padding: 2rem 2.4rem;
+      margin-bottom: 5rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+    }
+    .visual-block .block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .visual-block h3 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .visual-block .block-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-top: .2rem;
+    }
+    .tech-pills-col { display: flex; flex-direction: column; gap: .5rem; min-width: 160px; }
+    .tech-pill {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .6rem .8rem;
+      background: var(--surface-container);
+      border-radius: 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .06em;
+      color: var(--on-surface);
+    }
+    
+    .nlp-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 600px) {
+      .nlp-stat-grid { grid-template-columns: 1fr; }
+    }
+    .stat-box {
+      background: var(--surface-container);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+    .stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: .5rem;
+    }
+    .stat-val {
+      font-family: 'Fraunces', serif;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--on-surface);
+    }
+
+    /* INSIGHT SECTION */
+    .insight-section { margin-bottom: 5rem; }
+    .insight-section .mono-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:1.2rem; display:block; }
+    .insight-section h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin-bottom: 2.5rem;
+      text-wrap: balance;
+    }
+    .insight-grid { display: flex; flex-direction: column; gap: 1rem; }
+    .insight-card {
+      background: var(--surface-high);
+      border-radius: 18px;
+      padding: 1.6rem 1.8rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.2rem;
+      align-items: start;
+      transition: transform .22s ease, box-shadow .22s ease;
+    }
+    .insight-card:hover { transform: translateY(-2px); box-shadow: 0 8px 60px rgba(52,50,45,.08); }
+    .insight-num {
+      font-family: 'Fraunces', serif;
+      font-size: 2.8rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--on-surface-faint);
+    }
+    .insight-finding {
+      font-size: .82rem;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: .04em;
+      color: var(--primary);
+      margin-bottom: .4rem;
+      text-transform: uppercase;
+    }
+    .insight-headline {
+      font-family: 'Fraunces', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-bottom: .5rem;
+      line-height: 1.3;
+    }
+    .insight-implication {
+      font-size: .84rem;
+      color: var(--on-surface-muted);
+      line-height: 1.8;
+    }
+    .insight-implication strong { font-weight: 600; color: var(--on-surface); }
+
+    /* CODE SNAPSHOT */
+    .code-window {
+      background: #1E1E1E;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+      margin-top: 2rem;
+    }
+    .code-header {
+      background: #2D2D2D;
+      padding: .8rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .code-header .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .code-title { font-family: 'DM Mono', monospace; font-size: .7rem; color: #8A8BA3; margin-left: 1rem; }
+    .code-window pre { padding: 1.5rem 1.8rem; font-family: 'DM Mono', monospace; font-size: .8rem; line-height: 1.6; color: #D4D4D4; overflow-x: auto; }
+    .c-kw { color: #569CD6; } /* Keyword */
+    .c-fn { color: #DCDCAA; } /* Function/Class */
+    .c-st { color: #CE9178; } /* String */
+    .c-cm { color: #6A9955; } /* Comment */
+    .c-op { color: #D4D4D4; } /* Operator */
+    .c-nm { color: #B5CEA8; } /* Number */
+
+    /* IMPACT TABLE */
+    .impact-section { margin-bottom: 5rem; }
+    .impact-section .mono-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:1rem; display:block; }
+    .impact-section h2 { font-family:'Fraunces',serif; font-size:1.5rem; font-weight:700; color:var(--on-surface); margin-bottom:.5rem; }
+    .impact-table { width:100%; border-collapse:separate; border-spacing:0 .5rem; margin-top: 1.5rem;}
+    .impact-table thead tr th { font-family:'DM Mono',monospace; font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; color:var(--on-surface-muted); font-weight:400; padding:.5rem 1.2rem; text-align:left; }
+    .impact-table tbody tr td { padding:1rem 1.2rem; font-size:.83rem; color:var(--on-surface); background:var(--surface-high); box-shadow:0 2px 20px rgba(52,50,45,.04); }
+    .impact-table tbody tr td:first-child { border-radius:12px 0 0 12px; font-weight:600; }
+    .impact-table tbody tr td:last-child { border-radius:0 12px 12px 0; font-family: 'Fraunces', serif; font-size: 1.1rem; color: var(--primary); font-weight: 700;}
+
+    /* PROCESS + OUTCOMES */
+    .process-outcomes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      margin-bottom: 5rem;
+      align-items: start;
+    }
+    .process-col .col-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:2rem; display:block; }
+    .process-col h2 { font-family:'Fraunces',serif; font-size:clamp(1.5rem,2.5vw,2.2rem); font-weight:700; line-height:1.2; color:var(--on-surface); margin-bottom:2.5rem; text-wrap:balance; }
+    .process-step { display:flex; gap:1.1rem; margin-bottom:1.8rem; }
+    .step-num { font-family:'DM Mono',monospace; font-size:.65rem; color:var(--on-surface-muted); min-width:24px; padding-top:.15rem; }
+    .step-content h4 { font-size:.88rem; font-weight:600; color:var(--on-surface); margin-bottom:.3rem; }
+    .step-content p { font-size:.8rem; color:var(--on-surface-muted); line-height:1.75; }
+
+    .outcomes-col { display:flex; flex-direction:column; gap:.8rem; }
+    .outcomes-col .col-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:1.2rem; display:block; }
+    .outcome-card {
+      background: var(--surface-high);
+      border-radius: 18px;
+      padding: 1.4rem 1.6rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .outcome-card:hover { transform: translateY(-2px); box-shadow: 0 8px 60px rgba(52,50,45,.08); }
+    .outcome-val { font-family: 'Fraunces', serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; color: var(--on-surface); line-height: 1; font-variant-numeric: tabular-nums; }
+    .outcome-val.text-val { font-size: clamp(1.3rem, 2.5vw, 1.8rem); }
+    .outcome-label { font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; color:var(--on-surface-muted); display:block; margin-bottom:.4rem; margin-top: .4rem; }
+
+    /* IMAGE PLACEHOLDERS */
+    .img-placeholder {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-top: 1.2rem;
+      position: relative;
+      background: var(--surface-container);
+      border: 1.5px dashed var(--on-surface-faint);
+    }
+    .img-placeholder img {
+      width: 100%;
+      display: block;
+      border-radius: 14px;
+    }
+    .img-placeholder .img-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      padding: 2.8rem 2rem;
+      text-align: center;
+    }
+    .img-empty-icon { font-size: 1.6rem; opacity: .35; }
+    .img-empty-label { font-family: 'DM Mono', monospace; font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--on-surface-faint); }
+    .img-empty-hint { font-size: .75rem; color: var(--on-surface-faint); line-height: 1.6; max-width: 300px; }
+    .img-caption { font-family: 'DM Mono', monospace; font-size: .6rem; letter-spacing: .08em; color: var(--on-surface-muted); margin-top: .6rem; text-align: center; }
+
+    /* PAGE NAV */
+    .page-footer-nav { display:flex; justify-content:space-between; align-items:center; padding:3rem 0 4rem; }
+    .pfn-btn { display:inline-flex; align-items:center; gap:.5rem; padding:.65rem 1.4rem; border-radius:9999px; font-size:.78rem; font-weight:500; text-decoration:none; transition:background-color .2s ease, color .2s ease; }
+    .pfn-ghost { background:transparent; color:var(--on-surface-muted); outline:1px solid var(--ghost-border); }
+    .pfn-ghost:hover { color:var(--on-surface); background:var(--surface-container); }
+    .pfn-primary { background:var(--on-surface); color:var(--surface); }
+    .pfn-primary:hover { background:#2A2720; }
+
+    /* RESPONSIVE */
+    @media (max-width: 720px) {
+      body { padding: 0 1.2rem; }
+      .brief-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .process-outcomes { grid-template-columns: 1fr; gap: 3rem; }
+      .insight-card { grid-template-columns: 1fr; }
+      .insight-num { font-size: 1.6rem; }
+    }
+    @media (max-width: 480px) {
+      .hero-h1 { font-size: 2.4rem; }
+    }
+
+    /* ANIMATION */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp .6s ease both; }
+    .delay-1 { animation-delay: .1s; }
+    .delay-2 { animation-delay: .2s; }
+    .delay-3 { animation-delay: .3s; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="top-nav fade-up">
+    <a href="projects-gallery.html" class="nav-back">← All Projects</a>
+    <div class="nav-title">Fashion Brand Sentiment Intelligence</div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero-card fade-up delay-1">
+    <div class="cs-chip">Project 05 · SSIM916 · Individual · University of Exeter</div>
+    <h1 class="hero-h1">Brand Sentiment<br><em>Intelligence</em></h1>
+    <p class="hero-sub">2,333 Trustpilot reviews. Turning unstructured feedback into competitive strategy using NLP.</p>
+  </section>
+
+  <!-- TENSION BANNER -->
+  <div class="tension-banner fade-up delay-2">
+    <div class="tension-icon">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="10" cy="10" r="9" stroke="#6B3535" stroke-width="1.5"/>
+        <line x1="10" y1="6" x2="10" y2="11" stroke="#6B3535" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="10" cy="13.5" r="0.8" fill="#6B3535"/>
+      </svg>
+    </div>
+    <div class="tension-body">
+      <div class="tension-label">The Strategic Problem</div>
+      <p>UK fashion brands accumulate thousands of online reviews daily, creating a rich but unstructured dataset. Brands like Zara and ASOS see <strong>up to 80% negative feedback</strong>, but customer insights teams cannot manually process thousands of complaints efficiently to define exactly <em>why</em> customers are churning. An automated ML pipeline is required to classify sentiment and extract actionable operational themes without human bias.</p>
+    </div>
+  </div>
+
+  <!-- BRIEF GRID -->
+  <section class="brief-grid fade-up delay-2">
+    <div class="project-id">
+      <div class="mono-label">Project</div>
+      <div class="proj-num">No. 05</div>
+
+      <div class="meta-block">
+        <div class="mono-label">Context</div>
+        <div class="meta-val">MSc SSIM916 / University of Exeter</div>
+      </div>
+
+      <div class="meta-block">
+        <div class="mono-label">Disciplines</div>
+        <div class="disciplines">
+          <span class="disc-chip">NLP</span>
+          <span class="disc-chip">DistilBERT</span>
+          <span class="disc-chip">BERTopic</span>
+          <span class="disc-chip">Web Scraping</span>
+        </div>
+      </div>
+
+      <div class="meta-block">
+        <div class="mono-label">Role</div>
+        <div class="meta-val">Solo analyst, end to end</div>
+      </div>
+    </div>
+
+    <div class="brief-card">
+      <span class="mono-label">The Brief</span>
+      <h2>From unlabelled text to competitive benchmarking.</h2>
+      <p>Using a scraped dataset of 2,333 live Trustpilot reviews from 12 major UK fashion brands, the objective is to build an automated NLP pipeline that reliably predicts sentiment (Positive/Neutral/Negative) and uses semantic embeddings to group customer complaints into overarching business themes, directly informing Customer Experience (CX) strategy.</p>
+      <div style="margin-top: 1.8rem;">
+        <a href="https://github.com/Averydo23/Problem_set_2/tree/main" target="_blank" style="display: inline-flex; align-items: center; gap: .5rem; background: var(--on-surface); color: var(--surface); padding: .75rem 1.6rem; border-radius: 999px; text-decoration: none; font-size: .8rem; font-weight: 500; transition: background .2s ease;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.45-1.15-1.11-1.46-1.11-1.46-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"/></svg>
+          View GitHub Repository
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISUAL BLOCK : PIPELINE ARCHITECTURE -->
+  <section class="visual-block fade-up delay-3">
+    <div class="block-header" style="margin-bottom: 0;">
+      <div>
+        <h3>NLP Pipeline Architecture</h3>
+        <div class="block-sub">12 UK Fashion Brands · Jan 2024–Mar 2026</div>
+      </div>
+      <div class="tech-pills-col">
+        <div class="tech-pill"><span style="font-size:.9rem">🤖</span> HuggingFace Transformers</div>
+        <div class="tech-pill"><span style="font-size:.9rem">🕷️</span> BeautifulSoup &amp; Scrapy</div>
+        <div class="tech-pill"><span style="font-size:.9rem">📊</span> Scikit-learn Baseline</div>
+      </div>
+    </div>
+    
+    <div class="nlp-stat-grid">
+      <div class="stat-box">
+        <div class="stat-label">Model Accuracy</div>
+        <div class="stat-val">94.0%</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Extracted Topics</div>
+        <div class="stat-val">50</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Misclassification Rate</div>
+        <div class="stat-val">6.2%</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEY INSIGHTS -->
+  <section class="insight-section fade-up delay-3">
+    <span class="mono-label">Key Insights</span>
+    <h2>What the ML Pipeline Revealed</h2>
+
+    <div class="insight-grid">
+      
+      <!-- 01: TF-IDF -->
+      <div class="insight-card">
+        <div class="insight-num">01</div>
+        <div class="insight-body">
+          <div class="insight-finding">Baseline Model</div>
+          <div class="insight-headline">TF-IDF + Logistic Regression: High benchmark, but limited context.</div>
+          <p class="insight-implication">Selected as the baseline because it is the standard benchmark in text classification. Text was converted into numerical features including bigrams to capture complaint phrases like <em>'customer service'</em> and <em>'never arrived'</em>. The model achieved a surprisingly high <strong>Macro F1=0.67</strong> and <strong>Accuracy=92%</strong>, with very strong performance on Negative (F1=0.96) and Positive (F1=0.86) classes. However, because it relies strictly on keyword matching, it struggles with human nuances and misinterprets linguistic signals.</p>
+        </div>
+      </div>
+
+      <!-- IMAGE: TF-IDF Matrix -->
+      <div>
+        <div class="img-placeholder" style="border: none; background: transparent;">
+          <img src="assets/project-5/figure%201.png" alt="TF-IDF + Logistic Regression Test Performance" loading="lazy">
+        </div>
+        <p class="img-caption">Baseline Performance · Strong pure-keyword classification (Macro F1 = 0.67)</p>
+      </div>
+
+      <!-- 02: DISTILBERT -->
+      <div class="insight-card">
+        <div class="insight-num">02</div>
+        <div class="insight-body">
+          <div class="insight-finding">Advanced Classification</div>
+          <div class="insight-headline">Fine-Tuned DistilBERT: Retaining 97% of BERT's understanding with fewer parameters.</div>
+          <p class="insight-implication">DistilBERT was introduced to capture the contextual meaning beyond static keyword matching, crucial for processing sarcasm, denial, and implicit sentiment that TF-IDF routinely misses. It is exceptionally robust for limited datasets (only 1,866 training samples available here). The fine-tuned model yielded an <strong>Accuracy of 94%</strong>, matching the Negative prediction strength (F1=0.96) while improving Positive recall (F1=0.89).</p>
+        </div>
+      </div>
+
+      <!-- IMAGE: DistilBERT Matrix -->
+      <div>
+        <div class="img-placeholder" style="border: none; background: transparent;">
+          <img src="assets/project-5/Figure%202.png" alt="DistilBERT Test Set Performance" loading="lazy">
+        </div>
+        <p class="img-caption">DistilBERT Performance · Strong prediction on Negative (F1=0.96) and Positive (F1=0.89)</p>
+      </div>
+
+      <!-- 03: COMPARISON & SELECTION -->
+      <div class="insight-card">
+        <div class="insight-num">03</div>
+        <div class="insight-body">
+          <div class="insight-finding">Model Selection & Error Analysis</div>
+          <div class="insight-headline">DistilBERT understands sarcasm. Baseline models just read keywords.</div>
+          <p class="insight-implication">Contrary to expectations, TF-IDF had a structurally higher Macro F1 (0.67 vs 0.62). However, <strong>DistilBERT was selected as the final model</strong> due to its business-ready contextual processing. TF-IDF would wildly misclassify reviews like <em>"Oh great, another lost parcel"</em> as Positive due to the word "great". DistilBERT correctly read the sarcasm. With only 29/467 reviews misclassified (a <strong>6.2% error rate</strong>), DistilBERT produced significantly cleaner and more reliable Negative complaint signals for downstream topic tracking.</p>
+          
+          <div style="margin-top: 1.5rem; overflow-x: auto;">
+            <table class="impact-table" style="margin-top: 0;">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Accuracy</th>
+                  <th>Macro F1</th>
+                  <th>Negative F1</th>
+                  <th>Neutral F1</th>
+                  <th>Positive F1</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>TF-IDF + LogReg (baseline)</td>
+                  <td>0.92</td>
+                  <td>0.67</td>
+                  <td>0.96</td>
+                  <td style="color:var(--on-surface-muted);">0.21</td>
+                  <td>0.86</td>
+                </tr>
+                <tr>
+                  <td style="color: var(--primary);">DistilBERT (final)</td>
+                  <td style="color: var(--primary);">0.94</td>
+                  <td style="color: var(--primary);">0.62</td>
+                  <td style="color: var(--primary);">0.96</td>
+                  <td style="color:var(--on-surface-muted);">0.00</td>
+                  <td style="color: var(--primary);">0.89</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04: BERTOPIC -->
+      <div class="insight-card">
+        <div class="insight-num">04</div>
+        <div class="insight-body">
+          <div class="insight-finding">Unsupervised Clustering</div>
+          <div class="insight-headline">76.9% of reviews are negative: Identifying 6 dominant complaint themes.</div>
+          <p class="insight-implication">Unsupervised learning with <strong>BERTopic</strong> was applied exclusively to the 1,794 negative reviews, surfacing 50 granular topics grouped into 6 macro-themes. <strong>"Refund & Customer Service"</strong> dominates with 524 reviews, followed by <strong>"Poor Customer Service"</strong> with 284. Customers are not broadly churning due to poor product quality or pricing; they are abandoning brands fundamentally due to <strong>post-purchase resolution failures</strong>.</p>
+        </div>
+      </div>
+
+      <!-- MACRO TOPICS TABLE -->
+      <div style="margin-top: .5rem; margin-bottom: 2rem;">
+        <table class="impact-table">
+          <thead>
+            <tr>
+              <th>Macro Topic Theme</th>
+              <th>Description / Key Issues</th>
+              <th>Volume (Reviews)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Refund &amp; Customer Service</td>
+              <td>Unresolved refund disputes requiring repeated CS contact</td>
+              <td>524</td>
+            </tr>
+            <tr>
+              <td>Poor Customer Service</td>
+              <td>Unresponsive, unhelpful or hostile staff interactions</td>
+              <td>284</td>
+            </tr>
+            <tr>
+              <td>Return Costs &amp; Boycott</td>
+              <td>Costly or failed return process driving brand abandonment</td>
+              <td>170</td>
+            </tr>
+            <tr>
+              <td>Delivery Issues</td>
+              <td>Lost parcels, delays, courier failures</td>
+              <td>116</td>
+            </tr>
+            <tr>
+              <td>Return &amp; Order Issues</td>
+              <td>Wrong items, order errors, unprocessed returns</td>
+              <td>104</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 05: COMPETITOR BENCHMARKING -->
+      <div class="insight-card">
+        <div class="insight-num">05</div>
+        <div class="insight-body">
+          <div class="insight-finding">Competitor Benchmarking</div>
+          <div class="insight-headline">Brand-specific breakdowns reveal competitors' operational weak points.</div>
+          <p class="insight-implication">By crossing the ML topic outputs with brand identities, precision benchmarks emerge. <strong>ASOS and Zara</strong> suffer overwhelmingly from refund disputes (>80% of complaints focus on failed financial reconciliation). In contrast, <strong>Missguided</strong> customers exclusively protest extreme return costs following their recent SHEIN acquisition. Automated NLP pipelines provide continuous tracking of competitor missteps, offering a direct roadmap for customer acquisition based on real-time service gaps.</p>
+        </div>
+      </div>
+
+      <!-- IMAGE: Brand Complaint Topics -->
+      <div>
+        <div class="img-placeholder" style="border: none; background: transparent;">
+          <img src="assets/project-5/Figure%203.png" alt="Complaint Topics by Brand" loading="lazy">
+        </div>
+        <p class="img-caption">Complaint Topics Breakdown · Clear differences in operational failures across ASOS, Zara, and Missguided</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CODE SNAPSHOT -->
+  <section class="fade-up delay-3" style="margin-bottom: 5rem;">
+    <span class="mono-label" style="font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-muted); margin-bottom:1.2rem; display:block;">Under the Hood</span>
+    <h2 style="font-family: 'Fraunces', serif; font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 700; color: var(--on-surface); margin-bottom: 1rem;">The Engineering Stack.</h2>
+    <p style="color: var(--on-surface-muted); font-size: .95rem; max-width: 700px; margin-bottom: 2rem; line-height: 1.8;">A glimpse into the NLP pipeline architecture. From establishing a robust <strong>TF-IDF</strong> baseline, pushing classification accuracy with <strong>DistilBERT</strong>, to leveraging unsupervised clustering with <strong>BERTopic</strong> for the final business extraction.</p>
+    
+    <!-- CODE WINDOW 1: Baseline -->
+    <div class="code-window">
+      <div class="code-header">
+        <span class="dot" style="background:#FF5F56;"></span>
+        <span class="dot" style="background:#FFBD2E;"></span>
+        <span class="dot" style="background:#27C93F;"></span>
+        <span class="code-title">1_baseline_tfidf.py</span>
+      </div>
+      <pre><code><span class="c-kw">from</span> <span class="c-op">sklearn.feature_extraction.text</span> <span class="c-kw">import</span> <span class="c-fn">TfidfVectorizer</span>
+<span class="c-kw">from</span> <span class="c-op">sklearn.linear_model</span> <span class="c-kw">import</span> <span class="c-fn">LogisticRegression</span>
+<span class="c-kw">from</span> <span class="c-op">sklearn.model_selection</span> <span class="c-kw">import</span> <span class="c-fn">GridSearchCV</span>
+
+<span class="c-cm"># 1. TF-IDF Vectorization (fit on train ONLY to prevent data leakage)</span>
+<span class="c-op">vectorizer</span> = <span class="c-fn">TfidfVectorizer</span>(<span class="c-op">stop_words</span>=<span class="c-st">"english"</span>, <span class="c-op">max_features</span>=<span class="c-nm">10000</span>, <span class="c-op">ngram_range</span>=(<span class="c-nm">1</span>,<span class="c-nm">2</span>))
+<span class="c-op">X_train_tfidf</span> = <span class="c-op">vectorizer</span>.<span class="c-fn">fit_transform</span>(<span class="c-op">X_train</span>)
+<span class="c-op">X_test_tfidf</span>  = <span class="c-op">vectorizer</span>.<span class="c-fn">transform</span>(<span class="c-op">X_test</span>)
+
+<span class="c-cm"># 2. Hyperparameter tuning via GridSearchCV</span>
+<span class="c-op">param_grid</span> = {<span class="c-st">"C"</span>: [<span class="c-nm">0.01</span>, <span class="c-nm">0.1</span>, <span class="c-nm">1</span>, <span class="c-nm">10</span>, <span class="c-nm">100</span>]}
+<span class="c-op">grid</span> = <span class="c-fn">GridSearchCV</span>(
+    <span class="c-fn">LogisticRegression</span>(<span class="c-op">max_iter</span>=<span class="c-nm">1000</span>, <span class="c-op">random_state</span>=<span class="c-nm">42</span>, <span class="c-op">class_weight</span>=<span class="c-st">"balanced"</span>),
+    <span class="c-op">param_grid</span>, <span class="c-op">scoring</span>=<span class="c-st">"f1_macro"</span>, <span class="c-op">cv</span>=<span class="c-nm">5</span>
+)
+<span class="c-op">grid</span>.<span class="c-fn">fit</span>(<span class="c-op">X_train_tfidf</span>, <span class="c-op">y_train</span>)
+
+<span class="c-cm"># 3. Predict on Test Set</span>
+<span class="c-op">y_pred_tfidf</span> = <span class="c-op">grid</span>.<span class="c-fn">predict</span>(<span class="c-op">X_test_tfidf</span>)</code></pre>
+    </div>
+
+    <!-- CODE WINDOW 2: DistilBERT -->
+    <div class="code-window">
+      <div class="code-header">
+        <span class="dot" style="background:#FF5F56;"></span>
+        <span class="dot" style="background:#FFBD2E;"></span>
+        <span class="dot" style="background:#27C93F;"></span>
+        <span class="code-title">2_finetune_distilbert.py</span>
+      </div>
+      <pre><code><span class="c-kw">from</span> <span class="c-op">transformers</span> <span class="c-kw">import</span> <span class="c-fn">AutoTokenizer</span>, <span class="c-fn">AutoModelForSequenceClassification</span>, <span class="c-fn">Trainer</span>, <span class="c-fn">TrainingArguments</span>
+
+<span class="c-cm"># 1. Load Pre-trained Tokenizer and Model</span>
+<span class="c-op">tokenizer</span> = <span class="c-fn">AutoTokenizer</span>.<span class="c-fn">from_pretrained</span>(<span class="c-st">"distilbert-base-uncased"</span>)
+<span class="c-op">model</span> = <span class="c-fn">AutoModelForSequenceClassification</span>.<span class="c-fn">from_pretrained</span>(<span class="c-st">"distilbert-base-uncased"</span>, <span class="c-op">num_labels</span>=<span class="c-nm">3</span>)
+
+<span class="c-cm"># 2. Prepare HuggingFace Datasets</span>
+<span class="c-op">train_ds</span> = <span class="c-fn">make_dataset</span>(<span class="c-op">X_train</span>, <span class="c-op">y_train</span>)
+<span class="c-op">test_ds</span>  = <span class="c-fn">make_dataset</span>(<span class="c-op">X_test</span>,  <span class="c-op">y_test</span>)
+
+<span class="c-cm"># 3. Configure Training Arguments</span>
+<span class="c-op">args</span> = <span class="c-fn">TrainingArguments</span>(
+    <span class="c-op">output_dir</span>=<span class="c-st">"./results_distilbert"</span>,
+    <span class="c-op">num_train_epochs</span>=<span class="c-nm">2</span>,
+    <span class="c-op">learning_rate</span>=<span class="c-nm">2e-5</span>,
+    <span class="c-op">per_device_train_batch_size</span>=<span class="c-nm">16</span>,
+    <span class="c-op">per_device_eval_batch_size</span>=<span class="c-nm">32</span>,
+    <span class="c-op">eval_strategy</span>=<span class="c-st">"epoch"</span>
+)
+
+<span class="c-cm"># 4. Fine-Tune using Trainer API</span>
+<span class="c-op">trainer</span> = <span class="c-fn">Trainer</span>(<span class="c-op">model</span>=<span class="c-op">model</span>, <span class="c-op">args</span>=<span class="c-op">args</span>, <span class="c-op">train_dataset</span>=<span class="c-op">train_ds</span>, <span class="c-op">eval_dataset</span>=<span class="c-op">test_ds</span>)
+<span class="c-op">trainer</span>.<span class="c-fn">train</span>()</code></pre>
+    </div>
+
+    <!-- CODE WINDOW 3: BERTopic -->
+    <div class="code-window">
+      <div class="code-header">
+        <span class="dot" style="background:#FF5F56;"></span>
+        <span class="dot" style="background:#FFBD2E;"></span>
+        <span class="dot" style="background:#27C93F;"></span>
+        <span class="code-title">3_topic_modeling.py</span>
+      </div>
+      <pre><code><span class="c-kw">from</span> <span class="c-op">umap</span> <span class="c-kw">import</span> <span class="c-fn">UMAP</span>
+<span class="c-kw">from</span> <span class="c-op">hdbscan</span> <span class="c-kw">import</span> <span class="c-fn">HDBSCAN</span>
+<span class="c-kw">from</span> <span class="c-op">bertopic</span> <span class="c-kw">import</span> <span class="c-fn">BERTopic</span>
+<span class="c-kw">from</span> <span class="c-op">bertopic.representation</span> <span class="c-kw">import</span> <span class="c-fn">KeyBERTInspired</span>
+<span class="c-kw">from</span> <span class="c-op">sentence_transformers</span> <span class="c-kw">import</span> <span class="c-fn">SentenceTransformer</span>
+
+<span class="c-cm"># 1. Pre-compute semantic embeddings for negative reviews</span>
+<span class="c-op">embedding_model</span> = <span class="c-fn">SentenceTransformer</span>(<span class="c-st">"all-MiniLM-L6-v2"</span>)
+<span class="c-op">embeddings</span> = <span class="c-op">embedding_model</span>.<span class="c-fn">encode</span>(<span class="c-op">neg_reviews</span>)
+
+<span class="c-cm"># 2. Tune dimensionality reduction & density-based clustering</span>
+<span class="c-op">umap_model</span> = <span class="c-fn">UMAP</span>(<span class="c-op">n_neighbors</span>=<span class="c-nm">15</span>, <span class="c-op">n_components</span>=<span class="c-nm">5</span>, <span class="c-op">metric</span>=<span class="c-st">"cosine"</span>, <span class="c-op">random_state</span>=<span class="c-nm">42</span>)
+<span class="c-op">hdbscan_model</span> = <span class="c-fn">HDBSCAN</span>(<span class="c-op">min_cluster_size</span>=<span class="c-nm">10</span>, <span class="c-op">min_samples</span>=<span class="c-nm">3</span>, <span class="c-op">prediction_data</span>=<span class="c-kw">True</span>)
+
+<span class="c-cm"># 3. Enhance topic representation for business readability</span>
+<span class="c-op">representation_model</span> = <span class="c-fn">KeyBERTInspired</span>()
+
+<span class="c-cm"># 4. Fit the complete BERTopic pipeline</span>
+<span class="c-op">topic_model</span> = <span class="c-fn">BERTopic</span>(
+    <span class="c-op">embedding_model</span>=<span class="c-op">embedding_model</span>,
+    <span class="c-op">umap_model</span>=<span class="c-op">umap_model</span>,
+    <span class="c-op">hdbscan_model</span>=<span class="c-op">hdbscan_model</span>,
+    <span class="c-op">representation_model</span>=<span class="c-op">representation_model</span>
+)
+
+<span class="c-op">topics</span>, <span class="c-op">probs</span> = <span class="c-op">topic_model</span>.<span class="c-fn">fit_transform</span>(<span class="c-op">neg_reviews</span>, <span class="c-op">embeddings</span>=<span class="c-op">embeddings</span>)</code></pre>
+    </div>
+  </section>
+
+  <!-- PROCESS ARCHITECTURE -->
+  <section class="process-outcomes fade-up delay-3">
+    <div class="process-col">
+      <span class="col-label">The Pipeline</span>
+      <h2>Code to Customer Intelligence.</h2>
+
+      <div class="process-step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h4>Web Scraping</h4>
+          <p>Scraped 2,333 deliberate and structured feedback reviews via Python from Trustpilot, implementing request rate limiting to respect server restrictions.</p>
+        </div>
+      </div>
+      
+      <div class="process-step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h4>Baseline Modeling</h4>
+          <p>Developed a TF-IDF + Logistic regression pipeline using bigrams to capture foundational complaint keywords as an interpretable benchmark.</p>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h4>Refined Sentiment Classification</h4>
+          <p>Fine-tuned DistilBERT to classify Positive, Neutral, and Negative sentiments, vastly outperforming the baseline on semantic contextual nuances given the limited dataset (1,866 train samples).</p>
+        </div>
+      </div>
+
+      <div class="process-step">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h4>Unsupervised Extraction</h4>
+          <p>Utilized BERTopic to map dense sentence embeddings for the 1,794 negative reviews, allowing algorithmic grouping of synonymous complaints into robust business topics.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Outcomes Col -->
+    <div class="outcomes-col">
+      <span class="col-label">The Outcome</span>
+      <div class="outcome-card">
+        <div>
+          <div class="outcome-val text-val">6</div>
+          <span class="outcome-label">Actionable Macro-Themes</span>
+        </div>
+      </div>
+      <div class="outcome-card">
+        <div>
+          <div class="outcome-val text-val">12</div>
+          <span class="outcome-label">Brands Benchmarked</span>
+        </div>
+      </div>
+      <div class="outcome-card">
+        <div>
+          <div class="outcome-val">94%</div>
+          <span class="outcome-label">Model Accuracy</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE NAV -->
+  <nav class="page-footer-nav fade-up">
+    <a href="projects-gallery.html" class="pfn-btn pfn-ghost">← All Projects</a>
+  </nav>
+
+</body>
+</html>

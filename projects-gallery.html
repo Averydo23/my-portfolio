@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Projects | Avery Do</title>
+  <meta name="description" content="All projects by Phuong Thuy Do (Avery): Brand Strategy, Data Analytics, Vibe Coding, and One-Page Strategy.">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Sora:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface:           #FEF8F3;
+      --surface-container: #F2EDE8;
+      --surface-high:      #FFFFFF;
+      --on-surface:        #34322D;
+      --on-surface-muted:  #8A8480;
+      --on-surface-faint:  #B6B1AA;
+      --primary:           #775757;
+      --ghost-border:      rgba(182, 177, 170, 0.15);
+      --card-rose:         #F2C8C8;
+      --card-lav:          #D8D0F0;
+      --card-mint:         #C6E8D4;
+      --card-sky:          #C4DCEE;
+      --card-yellow:       #F5E6C0;
+      --card-peach:        #F5D4BC;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    /* ── NAV ── */
+    .top-nav {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 2rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-back {
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .1em;
+      color: var(--on-surface-muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      transition: color .2s;
+    }
+    .nav-back:hover { color: var(--on-surface); }
+    .nav-title {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+    }
+
+    /* ── WRAPPER ── */
+    .wrap { max-width: 960px; margin: 0 auto; padding: 2.5rem 2rem 6rem; }
+
+    /* ── PAGE HERO ── */
+    .page-hero { margin-bottom: 2.5rem; }
+    .mono-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: .6rem;
+      display: block;
+    }
+    .page-hero h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -.03em;
+      color: var(--on-surface);
+      margin-bottom: .7rem;
+    }
+    .page-hero h1 em { font-style: italic; }
+    .page-hero .sub {
+      font-size: .88rem;
+      color: var(--on-surface-muted);
+      max-width: 500px;
+      line-height: 1.8;
+    }
+
+    /* ── STAT STRIP ── */
+    .stat-strip {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 3.5rem;
+      background: var(--surface-high);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 20px rgba(52,50,45,.04);
+    }
+    .stat-item {
+      flex: 1;
+      padding: 1.1rem 1.4rem;
+      text-align: center;
+    }
+    .stat-item + .stat-item {
+      border-left: 1px solid var(--ghost-border);
+    }
+    .stat-val {
+      font-family: 'Fraunces', serif;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--on-surface);
+      line-height: 1;
+      margin-bottom: .25rem;
+    }
+    .stat-desc {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .08em;
+      color: var(--on-surface-muted);
+      text-transform: uppercase;
+    }
+
+    /* ── CATEGORY SECTION ── */
+    .cat-section { margin-bottom: 4rem; }
+
+    .cat-header {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      margin-bottom: 1.4rem;
+    }
+    .cat-num {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--on-surface-faint);
+      flex-shrink: 0;
+    }
+    .cat-name {
+      font-family: 'Fraunces', serif;
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      flex-shrink: 0;
+    }
+    .cat-line { flex: 1; height: 1px; background: var(--ghost-border); }
+    .cat-count {
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .08em;
+      color: var(--on-surface-faint);
+      flex-shrink: 0;
+    }
+
+    /* ── GALLERY CARD ── */
+    .gc {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--surface-high);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 3px 24px rgba(52,50,45,.05);
+      transition: transform .26s cubic-bezier(.22,.68,0,1.2), box-shadow .26s ease;
+    }
+    .gc:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 48px rgba(52,50,45,.1);
+    }
+
+    /* Image area */
+    .gc-img {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .gc-img img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      display: block;
+      position: relative;
+      z-index: 1;
+      transition: transform .5s cubic-bezier(.22,.68,0,1.1);
+    }
+    .gc:hover .gc-img img { transform: scale(1.04); }
+
+    /* Emoji fallback visual */
+    .gc-visual {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      letter-spacing: .12em;
+      position: absolute;
+      top: 0; left: 0;
+    }
+
+    /* Hover overlay */
+    .gc-img::after {
+      content: 'View case study →';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: .65rem 1rem;
+      background: rgba(52,50,45,.7);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      font-family: 'DM Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      text-align: center;
+      transform: translateY(100%);
+      transition: transform .2s ease;
+    }
+    .gc:hover .gc-img::after { transform: translateY(0); }
+
+    /* Badge in image */
+    .gc-badge {
+      position: absolute;
+      top: .85rem; left: .85rem;
+      padding: .22rem .7rem;
+      background: rgba(254,248,243,.84);
+      backdrop-filter: blur(8px);
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+      z-index: 2;
+    }
+
+    /* Card body */
+    .gc-body { padding: 1.2rem 1.4rem 1.5rem; flex: 1; }
+    .gc-num {
+      font-family: 'DM Mono', monospace;
+      font-size: .55rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      margin-bottom: .3rem;
+    }
+    .gc-title {
+      font-family: 'Fraunces', serif;
+      font-size: .98rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin-bottom: .5rem;
+    }
+    .gc-tags { display: flex; flex-wrap: wrap; gap: .28rem; margin-bottom: .55rem; }
+    .gc-tag {
+      padding: .13rem .5rem;
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .56rem;
+      letter-spacing: .04em;
+    }
+    .gc-desc { font-size: .78rem; color: var(--on-surface-muted); line-height: 1.7; }
+
+    /* Tag colours */
+    .t-rose   { background: var(--card-rose);   color: #7A2A2A; }
+    .t-lav    { background: var(--card-lav);    color: #4A2FA0; }
+    .t-mint   { background: var(--card-mint);   color: #1A6640; }
+    .t-sky    { background: var(--card-sky);    color: #1A4A6A; }
+    .t-yellow { background: var(--card-yellow); color: #7A5A1A; }
+    .t-peach  { background: var(--card-peach);  color: #7A3A1A; }
+
+    /* ──────────────────────────────
+       GRID LAYOUTS
+       ────────────────────────────── */
+
+    /* 2-col equal grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+
+    /* Featured (full width) + 2-col row below */
+    .grid-featured { margin-bottom: 1.1rem; }
+    .grid-featured .gc-img { height: 270px; }
+
+    /* Row cards */
+    .grid-2 .gc-img { height: 210px; }
+
+    /* 2-col placeholder grid */
+    .grid-placeholder {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+
+    /* Placeholder card */
+    .ph-card {
+      background: var(--surface-container);
+      border-radius: 20px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .7rem;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+    }
+    .ph-icon { font-size: 1.6rem; color: var(--on-surface-faint); }
+    .ph-card h3 {
+      font-family: 'Fraunces', serif;
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .ph-card p {
+      font-size: .76rem;
+      color: var(--on-surface-muted);
+      line-height: 1.65;
+      max-width: 200px;
+    }
+
+    /* ── FOOTER ── */
+    .page-footer {
+      display: flex;
+      justify-content: center;
+      padding-top: 3rem;
+      margin-top: 1rem;
+    }
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .65rem 1.6rem;
+      border-radius: 9999px;
+      font-size: .78rem;
+      font-weight: 500;
+      text-decoration: none;
+      background: var(--on-surface);
+      color: var(--surface);
+      transition: background .2s;
+    }
+    .btn-back:hover { background: #2A2720; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 720px) {
+      .wrap { padding: 2rem 1.2rem 4rem; }
+      .top-nav { padding: 1.5rem 1.2rem 0; }
+      .grid-2, .grid-placeholder { grid-template-columns: 1fr; }
+      .stat-strip { display: grid; grid-template-columns: 1fr 1fr; }
+      .stat-item + .stat-item { border-left: none; border-top: 1px solid var(--ghost-border); }
+      .grid-2 .gc-img { height: 200px; }
+      .grid-featured .gc-img { height: 220px; }
+    }
+    @media (max-width: 480px) {
+      .stat-strip { grid-template-columns: 1fr; }
+    }
+
+    /* ── ANIMATION ── */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-up { animation: fadeUp .5s ease both; }
+    .d1 { animation-delay: .07s; }
+    .d2 { animation-delay: .14s; }
+    .d3 { animation-delay: .21s; }
+    .d4 { animation-delay: .28s; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="top-nav fade-up">
+    <a href="index.html" class="nav-back">← Portfolio</a>
+    <span class="nav-title">All Projects</span>
+  </nav>
+
+  <div class="wrap">
+
+    <!-- PAGE HERO -->
+    <header class="page-hero fade-up d1">
+      <span class="mono-label">Avery Do | Work</span>
+      <h1>All Projects &<br><em>Case Studies.</em></h1>
+      <p class="sub">Brand strategy, data analytics, and side experiments, a full view of how I approach problems, from consumer insight to Python pipelines.</p>
+    </header>
+
+    <!-- ════════════════════════════════════
+         01 — BRAND STRATEGY
+         2 equal cards side by side
+         ════════════════════════════════════ -->
+    <section class="cat-section fade-up d2">
+      <div class="cat-header">
+        <span class="cat-num">01</span>
+        <span class="cat-name">Marketing & Brand Strategy</span>
+        <div class="cat-line"></div>
+        <span class="cat-count">2 projects</span>
+      </div>
+
+      <div class="grid-2">
+
+        <!-- Colokit -->
+        <a class="gc" href="project1.html">
+          <div class="gc-img" style="height:210px; background:var(--card-rose);">
+            <span class="gc-badge">Thien Long Group</span>
+            <img src="assets/project-gallery/brand-colokit-kv.jpg" alt="Colokit campaign" onerror="this.style.display='none'" />
+            <div class="gc-visual" style="background:var(--card-rose);">🎨 &nbsp; ✏️ &nbsp; 📊</div>
+          </div>
+          <div class="gc-body">
+            <div class="gc-num">Project 01</div>
+            <div class="gc-title">Colokit: Brand Strategy & Retail Activation</div>
+            <div class="gc-tags">
+              <span class="gc-tag t-rose">FMCG</span>
+              <span class="gc-tag t-rose">Brand Strategy</span>
+              <span class="gc-tag t-peach">KOC Network</span>
+              <span class="gc-tag t-yellow">Trade Marketing</span>
+            </div>
+            <div class="gc-desc">KOC strategy, 360° campaigns, and automated KPI dashboards across 200+ retail outlets. +112% brand awareness, +17% YoY revenue.</div>
+          </div>
+        </a>
+
+        <!-- Ferrero -->
+        <a class="gc" href="project2.html">
+          <div class="gc-img" style="height:210px; background:var(--card-yellow);">
+            <span class="gc-badge">Mindshare (GroupM)</span>
+            <img src="assets/project-gallery/brand-ferrero-product.jpg" alt="Ferrero Rocher" onerror="this.style.display='none'" />
+            <div class="gc-visual" style="background:var(--card-yellow);">🍫 &nbsp; 📡 &nbsp; 🎯</div>
+          </div>
+          <div class="gc-body">
+            <div class="gc-num">Project 02</div>
+            <div class="gc-title">Ferrero Rocher: Tết Media Campaign</div>
+            <div class="gc-tags">
+              <span class="gc-tag t-yellow">Media Planning</span>
+              <span class="gc-tag t-peach">Consumer Research</span>
+              <span class="gc-tag t-yellow">FMCG</span>
+            </div>
+            <div class="gc-desc">Audience intelligence and media strategy targeting affluent urban millennials across Hanoi & Ho Chi Minh City.</div>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════
+         02 — DATA ANALYTICS
+         1 featured full-width + 2-col row
+         ════════════════════════════════════ -->
+    <section class="cat-section fade-up d3">
+      <div class="cat-header">
+        <span class="cat-num">02</span>
+        <span class="cat-name">Data Analytics</span>
+        <div class="cat-line"></div>
+        <span class="cat-count">4 projects</span>
+      </div>
+
+      <!-- Row 1: Sports Retail + FlashDeal -->
+      <div class="grid-2">
+
+        <!-- Sports Retail -->
+        <a class="gc" href="project3.html">
+          <div class="gc-img" style="height:210px; background:var(--card-lav);">
+            <span class="gc-badge">BEMM461 · Individual</span>
+            <img src="assets/project-gallery/sports-powerbi-kpi.png" alt="Sports Retail Power BI" onerror="this.style.display='none'" />
+            <div class="gc-visual" style="background:var(--card-lav);">📊 &nbsp; 🐍 &nbsp; 📈</div>
+          </div>
+          <div class="gc-body">
+            <div class="gc-num">Project 03</div>
+            <div class="gc-title">Sports Retail Analytics Dashboard</div>
+            <div class="gc-tags">
+              <span class="gc-tag t-lav">Python</span>
+              <span class="gc-tag t-lav">Power BI</span>
+              <span class="gc-tag t-sky">DAX</span>
+              <span class="gc-tag t-mint">EDA</span>
+            </div>
+            <div class="gc-desc">1,067,371 raw transactions → 4 commercial decisions. Q4 over-dependency (35.5%), geographic concentration (83.7% UK), and Pareto customer risk, each backed by hypothesis-driven analysis.</div>
+          </div>
+        </a>
+
+        <!-- FlashDeal -->
+        <a class="gc" href="project4.html">
+          <div class="gc-img" style="height:210px; background:var(--card-rose);">
+            <span class="gc-badge">BEMM459 · Group</span>
+            <img src="assets/project-gallery/flashdeal-er-diagram.png" alt="FlashDeal ER Diagram" onerror="this.style.display='none'" />
+            <div class="gc-visual" style="background:var(--card-rose);">🗄️ &nbsp; ⚡ &nbsp; 🔗</div>
+          </div>
+          <div class="gc-body">
+            <div class="gc-num">Project 04</div>
+            <div class="gc-title">FlashDeal: Polyglot Database Architecture</div>
+            <div class="gc-tags">
+              <span class="gc-tag t-rose">SQL Server</span>
+              <span class="gc-tag t-lav">Redis</span>
+              <span class="gc-tag t-mint">System Design</span>
+            </div>
+            <div class="gc-desc">Zero-overselling architecture for a UK flash sale platform. SQL for transactional integrity, Redis for real-time concurrency.</div>
+          </div>
+        </a>
+
+      </div>
+
+      <!-- Row 2: Sentiment + Churn Prediction -->
+      <div class="grid-2" style="margin-top:1.1rem;">
+
+        <!-- Sentiment -->
+        <a class="gc" href="project5.html">
+          <div class="gc-img" style="height:210px; background:var(--card-sky);">
+            <span class="gc-badge">SSIM916 · Individual</span>
+            <img src="assets/project-gallery/sentiment-chart.png" alt="UK Fashion Sentiment Dashboard" onerror="this.style.display='none'" />
+            <div class="gc-visual" style="background:var(--card-sky);">🤗 &nbsp; 🔍 &nbsp; 📝</div>
+          </div>
+          <div class="gc-body">
+            <div class="gc-num">Project 05</div>
+            <div class="gc-title">UK Fashion Sentiment Intelligence</div>
+            <div class="gc-tags">
+              <span class="gc-tag t-sky">NLP</span>
+              <span class="gc-tag t-lav">DistilBERT</span>
+              <span class="gc-tag t-mint">BERTopic</span>
+            </div>
+            <div class="gc-desc">2,333 Trustpilot reviews → 6 complaint themes → actionable CX strategy for 12 UK fashion brands.</div>
+          </div>
+        </a>
+
+        <!-- Churn Prediction -->
+        <a class="gc" href="project6.html">
+          <div class="gc-img" style="height:210px; background:var(--card-mint);">
+            <span class="gc-badge">SSIM916 · Individual</span>
+            <img src="assets/project-gallery/churn-prediction-ml.png" alt="Telecom Churn Prediction" onerror="this.style.display='none'" />
+            <div class="gc-visual" style="background:var(--card-mint);">🤖 &nbsp; 📉 &nbsp; 🎯</div>
+          </div>
+          <div class="gc-body">
+            <div class="gc-num">Project 06</div>
+            <div class="gc-title">Telecom Churn Prediction: Logistic Regression vs Random Forest</div>
+            <div class="gc-tags">
+              <span class="gc-tag t-mint">Python</span>
+              <span class="gc-tag t-mint">Scikit-learn</span>
+              <span class="gc-tag t-lav">Logistic Regression</span>
+              <span class="gc-tag t-sky">EDA</span>
+              <span class="gc-tag t-yellow">Feature Engineering</span>
+            </div>
+            <div class="gc-desc">7,043 telecom customers → 80.2% churn recall with Logistic Regression. EDA revealed the first 20 months as high-risk "Early Stage", engineered into a binary feature that directly improved model signal.</div>
+          </div>
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- ════════════════════════════════════
+         03 — VIBE CODING
+         2-col equal grid + AI skills strip
+         ════════════════════════════════════ -->
+    <section class="cat-section fade-up d3">
+      <div class="cat-header">
+        <span class="cat-num">03</span>
+        <span class="cat-name">Vibe Coding</span>
+        <div class="cat-line"></div>
+        <span class="cat-count">2 projects</span>
+      </div>
+
+      <!-- 2-col project cards -->
+      <div class="grid-2">
+
+        <!-- Spendly -->
+        <a class="gc" href="project7.html">
+          <div class="gc-img" style="height:210px; background:var(--card-mint);">
+            <span class="gc-badge">Personal Finance · Claude + Notion</span>
+            <img src="assets/project-gallery/spendly-dashboard.png" alt="Spendly App" onerror="this.style.display='none'" />
+            <div class="gc-visual" style="background:var(--card-mint);">💸 &nbsp; 📊 &nbsp; 🤖</div>
+          </div>
+          <div class="gc-body">
+            <div class="gc-num">Project 07</div>
+            <div class="gc-title">Spendly: AI Expense Tracker</div>
+            <div class="gc-tags">
+              <span class="gc-tag t-mint">Claude API</span>
+              <span class="gc-tag t-sky">Notion API</span>
+              <span class="gc-tag t-mint">Node.js</span>
+              <span class="gc-tag t-yellow">Express</span>
+            </div>
+            <div class="gc-desc">Chat-first expense tracker that logs income & spending to a personal Notion database. AI categorises transactions automatically, no manual tagging. Built with Claude (Anthropic SDK) + Notion as the backend, shipped as a mobile-ready PWA.</div>
+          </div>
+        </a>
+
+        <!-- DataSensei -->
+        <a class="gc" href="project8.html">
+          <div class="gc-img" style="height:210px; background:var(--card-lav);">
+            <span class="gc-badge">AI Tutor · Gemini + React</span>
+            <img src="assets/project-gallery/datasensei-dashboard.png" alt="DataSensei App" onerror="this.style.display='none'" />
+            <div class="gc-visual" style="background:var(--card-lav);">🧠 &nbsp; 📚 &nbsp; ✨</div>
+          </div>
+          <div class="gc-body">
+            <div class="gc-num">Project 08</div>
+            <div class="gc-title">DataSensei: AI Learning Coach</div>
+            <div class="gc-tags">
+              <span class="gc-tag t-lav">Gemini API</span>
+              <span class="gc-tag t-lav">React + TypeScript</span>
+              <span class="gc-tag t-mint">Vite</span>
+              <span class="gc-tag t-sky">NLP</span>
+            </div>
+            <div class="gc-desc">Upload any lecture note or code file: DataSensei generates a structured summary, interactive quiz, and coding practice exercises powered by Gemini. Built to accelerate my own MSc learning. Modes: Summary · Practice · Quiz · Chat.</div>
+          </div>
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- ════════════════════════════════════
+         04 — ONE-PAGE STRATEGY
+         2-col placeholder
+         ════════════════════════════════════ -->
+    <section class="cat-section fade-up d4">
+      <div class="cat-header">
+        <span class="cat-num">04</span>
+        <span class="cat-name">One-Page Strategy</span>
+        <div class="cat-line"></div>
+        <span class="cat-count">Coming soon</span>
+      </div>
+
+      <div class="grid-placeholder">
+        <div class="ph-card" style="background: rgba(245,230,192,.5);">
+          <h3>Market Sizing Analysis</h3>
+          <p>TAM/SAM/SOM frameworks applied to real category opportunities.</p>
+        </div>
+        <div class="ph-card" style="background: rgba(245,212,188,.45);">
+          <h3>Brand Positioning Brief</h3>
+          <p>Single-page strategic briefs for decision-maker presentations.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="page-footer fade-up d4">
+      <a href="index.html" class="btn-back">← Back to Portfolio</a>
+    </footer>
+
+  </div>
+
+</body>
+</html>

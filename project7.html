@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spendly: AI Expense Tracker | Avery Do</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Sora:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface:           #FEF8F3;
+      --surface-low:       #F8F3ED;
+      --surface-container: #F2EDE8;
+      --surface-high:      #FFFFFF;
+      --on-surface:        #34322D;
+      --on-surface-muted:  #8A8480;
+      --on-surface-faint:  #B6B1AA;
+      --primary:           #3D7A62;
+      --ghost-border:      rgba(182, 177, 170, 0.15);
+      --card-mint:         #C6E8D4;
+      --card-lav:          #D8D0F0;
+      --card-sky:          #C4DCEE;
+      --card-yellow:       #F5E6C0;
+      --card-rose:         #F2C8C8;
+      --mint-deep:         #4A9E7A;
+      --mint-text:         #1A5C42;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ── NAV ── */
+    .top-nav {
+      max-width: 900px; margin: 0 auto;
+      padding: 2rem 2rem 0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-back {
+      font-family: 'DM Mono', monospace; font-size: .68rem;
+      letter-spacing: .1em; color: var(--on-surface-muted);
+      text-decoration: none; display: inline-flex; align-items: center; gap: .4rem;
+      transition: color .2s;
+    }
+    .nav-back:hover { color: var(--on-surface); }
+    .nav-title {
+      font-family: 'DM Mono', monospace; font-size: .65rem;
+      letter-spacing: .12em; text-transform: uppercase; color: var(--on-surface-muted);
+    }
+
+    /* ── WRAP ── */
+    .wrap { max-width: 900px; margin: 0 auto; padding: 2.5rem 2rem 6rem; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-up { animation: fadeUp .6s ease both; }
+    .delay-1 { animation-delay: .1s; }
+    .delay-2 { animation-delay: .2s; }
+    .delay-3 { animation-delay: .3s; }
+    .delay-4 { animation-delay: .4s; }
+
+    /* ── HERO CARD ── */
+    .hero-card {
+      background: var(--card-mint);
+      border-radius: 28px;
+      padding: 3.5rem 3rem 3rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+    }
+    .hero-card::after {
+      content: '';
+      position: absolute; bottom: -80px; right: 80px;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.1);
+    }
+    .cs-chip {
+      display: inline-block;
+      padding: .28rem .9rem;
+      background: rgba(255,255,255,.55);
+      border-radius: 9999px;
+      font-family: 'DM Mono', monospace;
+      font-size: .58rem; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--mint-text);
+      margin-bottom: 1.6rem;
+    }
+    .hero-h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 900; line-height: 1.06;
+      letter-spacing: -.03em; color: var(--on-surface);
+      margin-bottom: 1.2rem; position: relative; z-index: 1;
+    }
+    .hero-h1 em { font-style: italic; color: var(--mint-text); }
+    .hero-sub {
+      font-size: .92rem; color: #2D4A3E;
+      max-width: 560px; line-height: 1.8;
+      position: relative; z-index: 1;
+    }
+
+    /* ── SECTION LABEL ── */
+    .mono-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .6rem; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--on-surface-muted);
+      margin-bottom: .6rem; display: block;
+    }
+
+    /* ── BRIEF GRID ── */
+    .brief-grid {
+      display: grid; grid-template-columns: 220px 1fr;
+      gap: 1.5rem; margin-bottom: 4rem;
+      align-items: start;
+    }
+    .project-id { display: flex; flex-direction: column; gap: 1.4rem; }
+    .proj-num {
+      font-family: 'Fraunces', serif; font-size: 3.5rem;
+      font-weight: 900; line-height: 1; color: var(--on-surface);
+      letter-spacing: -.03em;
+    }
+    .meta-block { display: flex; flex-direction: column; gap: .15rem; }
+    .meta-label {
+      font-family: 'DM Mono', monospace; font-size: .55rem;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--on-surface-faint);
+    }
+    .meta-val { font-weight: 600; font-size: .88rem; color: var(--on-surface); }
+    .meta-sub { font-size: .75rem; color: var(--on-surface-muted); line-height: 1.5; }
+    .meta-link {
+      font-size: .75rem; color: var(--primary); text-decoration: none;
+      font-family: 'DM Mono', monospace; letter-spacing: .04em;
+    }
+    .meta-link:hover { text-decoration: underline; }
+    .disciplines { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .disc-chip {
+      padding: .2rem .65rem; border-radius: 9999px;
+      font-family: 'DM Mono', monospace; font-size: .55rem;
+      letter-spacing: .04em; background: var(--card-mint); color: var(--mint-text);
+    }
+    .disc-chip.lav { background: var(--card-lav); color: #4A2FA0; }
+    .disc-chip.sky { background: var(--card-sky); color: #1A4A6A; }
+    .disc-chip.yellow { background: var(--card-yellow); color: #7A5A1A; }
+
+    /* Brief card */
+    .brief-card {
+      background: var(--surface-high);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+    }
+    .brief-card h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+      font-weight: 700; line-height: 1.25;
+      color: var(--on-surface); margin-bottom: 1rem;
+    }
+    .brief-card p {
+      font-size: .88rem; color: var(--on-surface-muted);
+      line-height: 1.85; margin-bottom: .8rem;
+    }
+    .brief-card p:last-child { margin-bottom: 0; }
+    .context-banner {
+      margin-top: 1.4rem;
+      background: rgba(198,232,212,.35);
+      border-left: 3px solid var(--mint-deep);
+      border-radius: 0 12px 12px 0;
+      padding: .9rem 1.1rem;
+    }
+    .banner-text { font-size: .8rem; color: var(--mint-text); line-height: 1.7; }
+
+    /* ── PHONE FLOW SECTION ── */
+    .flow-section {
+      background: var(--surface-high);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+      margin-bottom: 4rem;
+    }
+    .flow-header {
+      margin-bottom: 2rem;
+    }
+    .flow-header h3 {
+      font-family: 'Fraunces', serif; font-size: 1.65rem;
+      font-weight: 700; color: var(--on-surface);
+      margin-bottom: .4rem;
+    }
+    .flow-header .flow-sub {
+      font-size: .88rem; color: var(--on-surface-muted);
+      line-height: 1.8;
+    }
+    .tech-pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+    .tech-pill {
+      padding: .22rem .7rem; border-radius: 9999px;
+      font-family: 'DM Mono', monospace; font-size: .57rem;
+      letter-spacing: .04em;
+      background: var(--surface-container); color: var(--on-surface-muted);
+    }
+
+    /* Phone frames row */
+    .phone-flow-row {
+      display: flex; align-items: flex-start;
+      justify-content: space-between;
+      gap: 0;
+      margin: 0 -2rem;
+      padding: 0 1.5rem 1rem;
+      overflow-x: auto;
+    }
+    .phone-step {
+      display: flex; align-items: center;
+      flex-shrink: 0;
+    }
+    .phone-wrapper {
+      display: flex; flex-direction: column;
+      align-items: center; gap: .75rem;
+    }
+    .phone-label-top {
+      font-family: 'DM Mono', monospace; font-size: .56rem;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--on-surface-faint); text-align: center;
+    }
+    .phone-num-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--card-mint); color: var(--mint-text);
+      font-family: 'DM Mono', monospace; font-size: .6rem;
+      font-weight: 600; margin-bottom: .2rem;
+    }
+    /* The phone frame */
+    .phone-frame {
+      width: 162px;
+      height: 330px;
+      border-radius: 28px;
+      border: 2.5px solid var(--on-surface);
+      background: var(--surface-container);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(52,50,45,.12);
+    }
+    /* Notch */
+    .phone-frame::before {
+      content: '';
+      position: absolute; top: 10px; left: 50%;
+      transform: translateX(-50%);
+      width: 50px; height: 6px;
+      background: var(--on-surface);
+      border-radius: 9999px;
+      z-index: 2;
+    }
+    /* Screen inner area */
+    .phone-screen {
+      position: absolute; inset: 0;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .phone-screen img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: top;
+    }
+    /* Placeholder state */
+    .phone-screen.placeholder {
+      gap: .5rem; padding: 1.5rem;
+      border: 1.5px dashed rgba(198,232,212,.8);
+      margin: 6px; border-radius: 22px;
+      width: calc(100% - 12px); height: calc(100% - 12px);
+    }
+    .ph-screen-label {
+      font-family: 'DM Mono', monospace; font-size: .58rem;
+      letter-spacing: .08em; text-transform: uppercase;
+      color: var(--on-surface-faint); text-align: center; line-height: 1.5;
+    }
+    .ph-screen-icon { font-size: 1.4rem; opacity: .5; }
+    /* Arrow between phones */
+    .flow-arrow {
+      display: flex; align-items: center;
+      padding: 0 .4rem; padding-top: 55px;
+      color: var(--on-surface-faint); font-size: .8rem; flex-shrink: 0;
+    }
+    /* Caption below */
+    .phone-caption {
+      font-size: .72rem; color: var(--on-surface-muted);
+      text-align: center; max-width: 160px; line-height: 1.5;
+    }
+
+    /* ── ARCHITECTURE DIAGRAM ── */
+    .arch-diagram {
+      background: #1C1917;
+      border-radius: 16px;
+      padding: 1.8rem;
+      margin-top: 1.5rem;
+    }
+    .arch-row {
+      display: flex; align-items: center; gap: .6rem;
+      justify-content: center; flex-wrap: wrap;
+    }
+    .arch-node {
+      display: flex; flex-direction: column; align-items: center;
+      gap: .35rem; padding: .8rem 1rem;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 12px; min-width: 100px;
+      text-align: center;
+    }
+    .arch-node-icon { font-size: 1.3rem; }
+    .arch-node-name {
+      font-family: 'DM Mono', monospace; font-size: .58rem;
+      letter-spacing: .06em; color: #C6E8D4; text-transform: uppercase;
+    }
+    .arch-node-sub {
+      font-size: .65rem; color: rgba(255,255,255,.4); line-height: 1.3;
+    }
+    .arch-arrow {
+      color: rgba(255,255,255,.3); font-size: .9rem; flex-shrink: 0;
+    }
+    .arch-split {
+      display: flex; gap: .5rem; align-items: stretch;
+    }
+    .arch-split-inner {
+      display: flex; flex-direction: column; gap: .5rem;
+    }
+    .arch-node.highlight {
+      border-color: rgba(198,232,212,.4);
+      background: rgba(198,232,212,.08);
+    }
+    .arch-node.highlight .arch-node-name { color: #96FFCC; }
+
+    /* ── NOTION DB SCHEMA ── */
+    .notion-db-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: .6rem; margin-top: 1rem;
+    }
+    .notion-db-card {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 10px; padding: .7rem .9rem;
+    }
+    .notion-db-icon { font-size: 1rem; margin-bottom: .2rem; }
+    .notion-db-name {
+      font-family: 'DM Mono', monospace; font-size: .6rem;
+      color: #C6E8D4; letter-spacing: .05em;
+    }
+    .notion-db-desc { font-size: .62rem; color: rgba(255,255,255,.35); margin-top: .15rem; line-height: 1.4; }
+
+    /* ── PROCESS + OUTCOMES ── */
+    .process-outcomes {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1.5rem; margin-bottom: 4rem; align-items: start;
+    }
+    .process-col h3 {
+      font-family: 'Fraunces', serif; font-size: 1.2rem;
+      font-weight: 700; color: var(--on-surface);
+      margin-bottom: 1.4rem;
+    }
+    .process-step {
+      display: flex; gap: .9rem; margin-bottom: 1.3rem;
+      align-items: flex-start;
+    }
+    .step-num {
+      font-family: 'Fraunces', serif; font-size: 1.4rem;
+      font-weight: 900; color: var(--card-mint);
+      line-height: 1; flex-shrink: 0; padding-top: .05rem;
+      min-width: 28px;
+    }
+    .step-body h4 {
+      font-size: .88rem; font-weight: 600; color: var(--on-surface);
+      margin-bottom: .2rem;
+    }
+    .step-body p { font-size: .78rem; color: var(--on-surface-muted); line-height: 1.7; }
+
+    .outcomes-col h3 {
+      font-family: 'Fraunces', serif; font-size: 1.2rem;
+      font-weight: 700; color: var(--on-surface);
+      margin-bottom: 1.4rem;
+    }
+    .outcome-card {
+      background: var(--surface-high);
+      border-radius: 16px; padding: 1.1rem 1.3rem;
+      margin-bottom: .75rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .outcome-val {
+      font-family: 'Fraunces', serif; font-size: 2rem;
+      font-weight: 900; line-height: 1; color: var(--on-surface);
+    }
+    .outcome-val.text-val { font-size: 1.3rem; }
+    .outcome-label { font-size: .72rem; color: var(--on-surface-muted); margin-top: .15rem; line-height: 1.4; }
+    .outcome-icon { font-size: 1.4rem; }
+
+    /* ── CODE SECTION ── */
+    .code-section {
+      margin-bottom: 4rem;
+    }
+    .code-section h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 700; color: var(--on-surface);
+      margin-bottom: .6rem; line-height: 1.2;
+    }
+    .code-sub {
+      font-size: .83rem; color: var(--on-surface-muted);
+      line-height: 1.8; margin-bottom: 1.5rem; max-width: 640px;
+    }
+    .code-wrap {
+      background: #1C1917; border-radius: 16px;
+      overflow: hidden; margin-bottom: 1rem;
+    }
+    .code-bar {
+      display: flex; align-items: center; gap: .5rem;
+      padding: .7rem 1rem; background: rgba(255,255,255,.04);
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .cd-red { background: #FF5F57; } .cd-yellow { background: #FFBD2E; } .cd-green { background: #28CA40; }
+    .code-filename {
+      font-family: 'DM Mono', monospace; font-size: .58rem;
+      color: rgba(255,255,255,.35); letter-spacing: .06em;
+      margin-left: .3rem;
+    }
+    pre {
+      padding: 1.4rem 1.4rem;
+      font-family: 'DM Mono', monospace; font-size: .72rem;
+      line-height: 1.75; color: #D4C9B8; overflow-x: auto;
+    }
+    .tok-kw  { color: #96CEFF; }
+    .tok-fn  { color: #C6E8D4; }
+    .tok-str { color: #F5C6A0; }
+    .tok-cm  { color: rgba(255,255,255,.3); }
+    .tok-num { color: #FFE29A; }
+    .tok-cls { color: #D8D0F0; }
+
+    /* Code annotation */
+    .code-annotation {
+      background: rgba(150,206,255,.08);
+      border-left: 2px solid #96CEFF;
+      border-radius: 0 10px 10px 0;
+      padding: .9rem 1.1rem;
+      margin-top: 1rem;
+      font-size: .78rem; color: var(--on-surface-muted); line-height: 1.7;
+    }
+    .code-annotation strong { color: var(--on-surface); }
+
+    /* ── INSIGHT GRID ── */
+    .insight-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1rem; margin-bottom: 4rem;
+    }
+    .insight-card {
+      background: var(--surface-high);
+      border-radius: 16px; padding: 1.4rem;
+      box-shadow: 0 4px 40px rgba(52,50,45,.05);
+    }
+    .insight-num {
+      font-family: 'DM Mono', monospace; font-size: .58rem;
+      letter-spacing: .1em; color: var(--on-surface-faint);
+      margin-bottom: .6rem;
+    }
+    .insight-finding {
+      font-size: .8rem; font-weight: 600;
+      color: var(--mint-text); margin-bottom: .35rem;
+    }
+    .insight-headline {
+      font-family: 'Fraunces', serif; font-size: .95rem;
+      font-weight: 700; color: var(--on-surface);
+      line-height: 1.3; margin-bottom: .5rem;
+    }
+    .insight-implication {
+      font-size: .76rem; color: var(--on-surface-muted); line-height: 1.75;
+    }
+
+    /* ── REFLECTION CARD ── */
+    .reflection-card {
+      background: var(--card-mint);
+      border-radius: 20px; padding: 2.2rem;
+      margin-bottom: 4rem;
+    }
+    .reflection-card blockquote {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      font-weight: 600; font-style: italic;
+      color: var(--mint-text); line-height: 1.45;
+      margin-bottom: 1rem;
+    }
+    .reflection-card p {
+      font-size: .82rem; color: #2D4A3E; line-height: 1.8;
+    }
+
+    /* ── FOOTER NAV ── */
+    .foot-nav {
+      display: flex; justify-content: space-between;
+      align-items: center; padding-top: 3rem;
+      border-top: 1px solid var(--ghost-border);
+    }
+    .foot-link {
+      font-family: 'DM Mono', monospace; font-size: .68rem;
+      letter-spacing: .08em; color: var(--on-surface-muted);
+      text-decoration: none; display: flex; align-items: center; gap: .4rem;
+      transition: color .2s;
+    }
+    .foot-link:hover { color: var(--on-surface); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 720px) {
+      .brief-grid { grid-template-columns: 1fr; }
+      .process-outcomes { grid-template-columns: 1fr; }
+      .insight-grid { grid-template-columns: 1fr; }
+      .notion-db-grid { grid-template-columns: 1fr 1fr; }
+      .arch-row { gap: .4rem; }
+      .arch-node { min-width: 80px; padding: .6rem .7rem; }
+      .hero-card { padding: 2.5rem 1.8rem 2rem; }
+      .flow-section { padding: 2rem 1rem; }
+      .phone-flow-row { margin: 0 -1rem; padding: 0 1rem 1rem; }
+      .phone-frame { width: 130px; height: 260px; }
+    }
+    @media (max-width: 480px) {
+      .notion-db-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="top-nav fade-up">
+    <a href="projects-gallery.html" class="nav-back">← All Projects</a>
+    <span class="nav-title">Project 07 · Vibe Coding</span>
+  </nav>
+
+  <div class="wrap">
+
+    <!-- ══════════════════════════════════════
+         SECTION 1, HERO
+         ══════════════════════════════════════ -->
+    <div class="hero-card fade-up">
+      <div class="cs-chip">Project 07 · Vibe Coding · Personal Project</div>
+      <h1 class="hero-h1">What if Your Finance App<br>Could Actually <em>Think?</em></h1>
+      <p class="hero-sub">Spendly: a chat-first expense tracker powered by Claude + Notion. No manual tagging. No spreadsheets. Just type what you spent, the AI handles the rest.</p>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 2, BRIEF
+         ══════════════════════════════════════ -->
+    <div class="brief-grid fade-up delay-1">
+      <div class="project-id">
+        <div>
+          <div class="mono-label">Project</div>
+          <div class="proj-num">No. 07</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label">Type</div>
+          <div class="meta-val">Personal Project</div>
+          <div class="meta-sub">Built & used daily</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label">Stack</div>
+          <div class="meta-val">Node.js · Express</div>
+          <div class="meta-sub">Claude API (Anthropic SDK)<br>Notion API · PWA</div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-label">GitHub</div>
+          <a href="https://github.com/Averydo23" class="meta-link" target="_blank">github.com/Averydo23 ↗</a>
+        </div>
+        <div class="disciplines">
+          <span class="disc-chip">Claude API</span>
+          <span class="disc-chip lav">Notion API</span>
+          <span class="disc-chip sky">Node.js</span>
+          <span class="disc-chip yellow">PWA</span>
+        </div>
+      </div>
+
+      <div class="brief-card">
+        <div class="mono-label">Why I built this</div>
+        <h2>Every finance app I tried made me do the work the machine should do.</h2>
+        <p>I kept opening five different apps, manually typing categories, maintaining spreadsheets, and forgetting half my transactions by evening. None of them were intelligent. None of them learned from my patterns. None of them lived where my data already lived, Notion.</p>
+        <p>So I built Spendly in a weekend: a chat-first expense tracker where I just type what I spent, and Claude figures out the category, logs it to Notion, and tells me if I'm heading toward a bad month. No manual tagging. No friction.</p>
+        <p>This is not a side project for a portfolio. It is a tool I actually open every day, which means the standard for "good enough" is higher than any coursework assignment.</p>
+
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 3, APP FLOW (PHONE FRAMES)
+         ══════════════════════════════════════ -->
+    <div class="flow-section fade-up delay-2">
+      <div class="flow-header">
+        <div>
+          <div class="mono-label">App Experience</div>
+          <h3>Four screens. Zero manual work.</h3>
+          <div class="flow-sub">The full user journey from opening the app to receiving an AI-generated financial analysis, each step designed to remove friction.</div>
+        </div>
+        <div class="tech-pills">
+          <span class="tech-pill">Chat-first UI</span>
+          <span class="tech-pill">Claude Sonnet</span>
+          <span class="tech-pill">Real-time Notion sync</span>
+        </div>
+      </div>
+
+      <!-- Phone frames: paste screenshot into each phone-screen div -->
+      <div class="phone-flow-row">
+
+        <!-- Screen 1: Home Chat -->
+        <div class="phone-step">
+          <div class="phone-wrapper">
+            <div>
+              <div class="phone-num-badge">01</div>
+              <div class="phone-label-top">Home Chat</div>
+            </div>
+            <div class="phone-frame">
+              <div class="phone-screen">
+                <img src="assets/project-7/Image 1.PNG" alt="Home Chat Screen" loading="lazy">
+              </div>
+            </div>
+            <div class="phone-caption">Conversation history, current month balance</div>
+          </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Screen 2: Log Expense -->
+        <div class="phone-step">
+          <div class="phone-wrapper">
+            <div>
+              <div class="phone-num-badge">02</div>
+              <div class="phone-label-top">Log Expense</div>
+            </div>
+            <div class="phone-frame">
+              <div class="phone-screen">
+                <img src="assets/project-7/Image 2.PNG" alt="Log Expense Screen" loading="lazy">
+              </div>
+            </div>
+            <div class="phone-caption">Tap → type amount → category auto-filled</div>
+          </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Screen 3: AI Analysis -->
+        <div class="phone-step">
+          <div class="phone-wrapper">
+            <div>
+              <div class="phone-num-badge">03</div>
+              <div class="phone-label-top">AI Analysis</div>
+            </div>
+            <div class="phone-frame">
+              <div class="phone-screen">
+                <img src="assets/project-7/Image 3.PNG" alt="AI Analysis Screen" loading="lazy">
+              </div>
+            </div>
+            <div class="phone-caption">Claude analyzes categories, flags risk, suggests cuts</div>
+          </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Screen 4: AI Chat -->
+        <div class="phone-step">
+          <div class="phone-wrapper">
+            <div>
+              <div class="phone-num-badge">04</div>
+              <div class="phone-label-top">AI Chat</div>
+            </div>
+            <div class="phone-frame">
+              <div class="phone-screen">
+                <img src="assets/project-7/Image 4.PNG" alt="AI Chat Screen" loading="lazy">
+              </div>
+            </div>
+            <div class="phone-caption">"Can I afford a trip this month?", Claude knows your numbers</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Architecture Diagram -->
+      <div class="mono-label" style="margin-top: 2rem;">System Architecture</div>
+      <div class="arch-diagram">
+        <div class="arch-row">
+          <!-- User -->
+          <div class="arch-node">
+            <div class="arch-node-icon">📱</div>
+            <div class="arch-node-name">PWA Client</div>
+            <div class="arch-node-sub">spendly.html<br>Chat UI</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <!-- Express -->
+          <div class="arch-node highlight">
+            <div class="arch-node-icon">⚙️</div>
+            <div class="arch-node-name">Express API</div>
+            <div class="arch-node-sub">server.js<br>8 REST routes</div>
+          </div>
+          <div class="arch-arrow">→</div>
+          <!-- Split: Claude + Notion -->
+          <div class="arch-split">
+            <div class="arch-split-inner">
+              <div class="arch-node highlight">
+                <div class="arch-node-icon">🧠</div>
+                <div class="arch-node-name">Claude API</div>
+                <div class="arch-node-sub">Anthropic SDK<br>/analyze · /chat</div>
+              </div>
+              <div class="arch-node">
+                <div class="arch-node-icon">🗂️</div>
+                <div class="arch-node-name">Notion API</div>
+                <div class="arch-node-sub">6 databases<br>permanent store</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notion DB Grid -->
+        <div class="mono-label" style="color: rgba(255,255,255,.25); margin-top: 1.4rem; margin-bottom: .5rem;">Notion Database Schema: 6 Tables</div>
+        <div class="notion-db-grid">
+          <div class="notion-db-card">
+            <div class="notion-db-icon">💸</div>
+            <div class="notion-db-name">Expenses</div>
+            <div class="notion-db-desc">Name · Amount · Date · Category · Month · Account</div>
+          </div>
+          <div class="notion-db-card">
+            <div class="notion-db-icon">💰</div>
+            <div class="notion-db-name">Income</div>
+            <div class="notion-db-desc">Name · Amount · Date · Category · Month · Account</div>
+          </div>
+          <div class="notion-db-card">
+            <div class="notion-db-icon">🏷️</div>
+            <div class="notion-db-name">Expense Categories</div>
+            <div class="notion-db-desc">Name · Icon (emoji), lookup table</div>
+          </div>
+          <div class="notion-db-card">
+            <div class="notion-db-icon">📋</div>
+            <div class="notion-db-name">Income Categories</div>
+            <div class="notion-db-desc">Name · Icon (emoji), lookup table</div>
+          </div>
+          <div class="notion-db-card">
+            <div class="notion-db-icon">🏦</div>
+            <div class="notion-db-name">Bank Accounts</div>
+            <div class="notion-db-desc">Account name, multi-account tracking</div>
+          </div>
+          <div class="notion-db-card">
+            <div class="notion-db-icon">📅</div>
+            <div class="notion-db-name">Monthly Index</div>
+            <div class="notion-db-desc">Month labels, relation key for all transactions</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 3B, NOTION VIEW
+         ══════════════════════════════════════ -->
+    <div class="flow-section fade-up delay-2" style="margin-top:-2rem;">
+      <div class="mono-label">Notion as the Backend</div>
+      <h3 style="font-family:'Fraunces',serif; font-size:1.65rem; font-weight:700; color:var(--on-surface); margin-bottom:.5rem;">The database you can also browse like a human.</h3>
+      <p style="font-size:.88rem; color:var(--on-surface-muted); line-height:1.8; margin-bottom:1.8rem;">Every transaction logged through Spendly lands in Notion as a structured record, with category, amount, date, account, and month relations fully populated. No manual entry needed on the Notion side. The data is equally readable as a finance dashboard in Notion or queryable through the API.</p>
+
+      <!-- Notion screenshots: 2-col grid -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+
+        <!-- Notion DB view 1 -->
+        <div style="border-radius:16px; overflow:hidden; background:var(--surface-container); min-height:240px; display:flex; flex-direction:column;">
+          <div style="background:rgba(0,0,0,.04); padding:.6rem 1rem; border-bottom:1px solid var(--ghost-border);">
+            <span style="font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.08em; color:var(--on-surface-muted); text-transform:uppercase;">Expenses Database: Table View</span>
+          </div>
+          <div style="flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+            <img src="assets/project-7/Image 5.png" alt="Notion Expenses Table" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+        </div>
+
+        <!-- Notion DB view 2 -->
+        <div style="border-radius:16px; overflow:hidden; background:var(--surface-container); min-height:240px; display:flex; flex-direction:column;">
+          <div style="background:rgba(0,0,0,.04); padding:.6rem 1rem; border-bottom:1px solid var(--ghost-border);">
+            <span style="font-family:'DM Mono',monospace; font-size:.58rem; letter-spacing:.08em; color:var(--on-surface-muted); text-transform:uppercase;">Categories Database: Gallery View</span>
+          </div>
+          <div style="flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+            <img src="assets/project-7/Image 6.png" alt="Notion Categories Gallery" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 4, PROCESS + OUTCOMES
+         ══════════════════════════════════════ -->
+    <div class="process-outcomes fade-up delay-3">
+
+      <div class="process-col">
+        <div class="mono-label">How I built it</div>
+        <h3>From frustration to shipped product in a weekend.</h3>
+
+        <div class="process-step">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <h4>Map the daily friction points</h4>
+            <p>I listed every moment money tracking annoyed me: opening another app, manually typing "Food / Groceries / 45k", forgetting context by end-of-day. Each friction point became a design requirement.</p>
+          </div>
+        </div>
+
+        <div class="process-step">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <h4>Design the data model in Notion first</h4>
+            <p>Before writing a line of code, I built the 6-database schema in Notion itself. Expenses relate to Categories, Months, and Accounts. This relational structure is what makes Claude's analysis meaningful, it has clean, structured data to reason over.</p>
+          </div>
+        </div>
+
+        <div class="process-step">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <h4>Build the Express API layer</h4>
+            <p>8 REST routes: categories, accounts, months, log expense, log income, transaction history, yearly view, AI analyze, and AI chat. Each route is a clean function, fetch from Notion, transform, return. No ORM, no complexity.</p>
+          </div>
+        </div>
+
+        <div class="process-step">
+          <div class="step-num">04</div>
+          <div class="step-body">
+            <h4>Wire in Claude as the intelligence layer</h4>
+            <p>The <code>/api/analyze</code> route fetches real spending data from Notion, builds a structured prompt with totals and category breakdown, and asks Claude for 3–5 specific recommendations. The AI receives real numbers, not hypotheticals, so its advice is actually actionable.</p>
+          </div>
+        </div>
+
+        <div class="process-step">
+          <div class="step-num">05</div>
+          <div class="step-body">
+            <h4>Ship as a PWA, phone-first, always available</h4>
+            <p>A manifest.json with theme-color and standalone display mode turns the web app into an installable mobile app. No App Store. No build pipeline. Add to home screen, done.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="outcomes-col">
+        <div class="mono-label">Outcomes</div>
+        <h3>What it actually does.</h3>
+
+        <div class="outcome-card">
+          <div>
+            <div class="outcome-val text-val">Zero</div>
+            <div class="outcome-label">Manual categorization, by design</div>
+          </div>
+          <div class="outcome-icon">🏷️</div>
+        </div>
+
+        <div class="outcome-card">
+          <div>
+            <div class="outcome-val">6</div>
+            <div class="outcome-label">Notion databases, fully relational</div>
+          </div>
+          <div class="outcome-icon">🗂️</div>
+        </div>
+
+        <div class="outcome-card">
+          <div>
+            <div class="outcome-val">8</div>
+            <div class="outcome-label">REST API routes, all live</div>
+          </div>
+          <div class="outcome-icon">⚙️</div>
+        </div>
+
+        <div class="outcome-card">
+          <div>
+            <div class="outcome-val text-val">Daily</div>
+            <div class="outcome-label">Actually used, not just demoed</div>
+          </div>
+          <div class="outcome-icon">📱</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CODE SECTIONS REMOVED -->
+    <div style="display:none;">
+      <div class="code-section fade-up delay-3">
+      <div class="mono-label">The Intelligence Layer</div>
+      <h2>How Claude becomes a personal finance analyst.</h2>
+      <p class="code-sub">placeholder</p>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <div class="code-dot cd-red"></div>
+          <div class="code-dot cd-yellow"></div>
+          <div class="code-dot cd-green"></div>
+          <span class="code-filename">server.js · /api/analyze, agentic data fetch + Claude call</span>
+        </div>
+        <pre><span class="tok-cm">// Step 1: fetch real data from 3 Notion databases in parallel</span>
+<span class="tok-kw">const</span> [eR, iR, cR] = <span class="tok-kw">await</span> <span class="tok-cls">Promise</span>.<span class="tok-fn">all</span>([
+  <span class="tok-fn">nQ</span>(DB.expense, filter, sort),   <span class="tok-cm">// all expenses for the month</span>
+  <span class="tok-fn">nQ</span>(DB.income,  filter),          <span class="tok-cm">// all income entries</span>
+  <span class="tok-fn">nQ</span>(DB.expenseCat)                <span class="tok-cm">// category lookup table</span>
+]);
+
+<span class="tok-cm">// Step 2: compute totals + category breakdown</span>
+<span class="tok-kw">const</span> catMap2 = {};
+expenses.<span class="tok-fn">forEach</span>(e => {
+  catMap2[e.category] = (catMap2[e.category] || <span class="tok-num">0</span>) + e.amount;
+});
+<span class="tok-kw">const</span> categoryData = <span class="tok-cls">Object</span>.<span class="tok-fn">entries</span>(catMap2)
+  .<span class="tok-fn">sort</span>((a, b) => b[<span class="tok-num">1</span>] - a[<span class="tok-num">1</span>])           <span class="tok-cm">// highest spend first</span>
+  .<span class="tok-fn">map</span>(([name, amount]) => ({ name, amount }));
+
+<span class="tok-cm">// Step 3: pass structured data to Claude — real numbers, not vague context</span>
+<span class="tok-kw">const</span> msg = <span class="tok-kw">await</span> anthropic.messages.<span class="tok-fn">create</span>({
+  model: <span class="tok-str">'claude-sonnet-4-20250514'</span>,
+  max_tokens: <span class="tok-num">600</span>,
+  messages: [{
+    role: <span class="tok-str">'user'</span>,
+    content: <span class="tok-str">`Income: £${totalInc.toFixed(2)}
+Expenses: £${totalExp.toFixed(2)}
+Net: £${(totalInc - totalExp).toFixed(2)}
+Savings goal: ${savingsGoal ? '£' + savingsGoal : 'not set'}
+
+Categories:
+${categoryData.<span class="tok-fn">map</span>(c => `- ${c.name}: £${c.amount.toFixed(2)}`).<span class="tok-fn">join</span>('\n')}
+
+Give 3–5 specific bullet recommendations. Start each with •`</span>
+  }]
+});</pre>
+      </div>
+
+      <div class="code-annotation">
+        <strong>Why this is agentic, not just generative:</strong> Claude doesn't see a static question. It receives live data fetched from three separate Notion databases, expenses, income, and category labels, aggregated into a structured financial summary with real GBP figures. The model's recommendations are grounded in actual spending behaviour, not a hypothetical scenario. When it says "reduce dining spend by 20%", it has the exact number to reference.
+      </div>
+    </div>
+
+    <div class="code-section fade-up delay-3" style="margin-top:-2rem;">
+      <div class="mono-label">Conversational Layer</div>
+      <h2>The AI that knows your numbers.</h2>
+      <p class="code-sub">After running the analysis, the user can continue the conversation. The <code>/api/chat</code> route maintains financial context, income, expenses, categories, across the entire session, so Claude answers questions like a financial advisor who has already read your statements.</p>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <div class="code-dot cd-red"></div>
+          <div class="code-dot cd-yellow"></div>
+          <div class="code-dot cd-green"></div>
+          <span class="code-filename">server.js · /api/chat, context-aware conversation</span>
+        </div>
+        <pre><span class="tok-kw">app</span>.<span class="tok-fn">post</span>(<span class="tok-str">'/api/chat'</span>, <span class="tok-kw">async</span> (req, res) => {
+  <span class="tok-kw">const</span> { message, context } = req.body;
+
+  <span class="tok-cm">// System prompt carries financial context for the whole conversation</span>
+  <span class="tok-kw">const</span> system = <span class="tok-str">`You are Spendly AI, a personal finance assistant.
+Data for ${context.month}:
+  Income    £${context.totalIncome}
+  Expenses  £${context.totalExpenses}
+  Net       £${context.net}
+  Categories: ${<span class="tok-cls">JSON</span>.<span class="tok-fn">stringify</span>(context.categoryData)}
+Be concise. No markdown asterisks.`</span>;
+
+  <span class="tok-cm">// Full conversation history enables multi-turn dialogue</span>
+  <span class="tok-kw">const</span> messages = (context.history || [])
+    .<span class="tok-fn">concat</span>([{ role: <span class="tok-str">'user'</span>, content: message }]);
+
+  <span class="tok-kw">const</span> msg = <span class="tok-kw">await</span> anthropic.messages.<span class="tok-fn">create</span>({
+    model: <span class="tok-str">'claude-sonnet-4-20250514'</span>,
+    max_tokens: <span class="tok-num">400</span>,
+    system,
+    messages
+  });
+
+  res.<span class="tok-fn">json</span>({ reply: msg.content[<span class="tok-num">0</span>].text });
+});</pre>
+      </div>
+
+      <div class="code-annotation">
+        <strong>Context persistence across turns:</strong> The client sends the full conversation history with each request, along with the current month's financial data. This means "can I afford a weekend trip?" is answered with knowledge of your exact remaining net, not a generic heuristic. The stateless API pattern keeps the server simple; the client owns conversation state.
+      </div>
+    </div>
+
+    </div><!-- end hidden -->
+
+    <!-- ══════════════════════════════════════
+         SECTION 5, INSIGHT CARDS
+         ══════════════════════════════════════ -->
+    <div class="insight-grid fade-up delay-4">
+      <div class="insight-card">
+        <div class="insight-num">01</div>
+        <div class="insight-finding">Why Notion as the database?</div>
+        <div class="insight-headline">My data already lived there. The API already existed.</div>
+        <div class="insight-implication">Most finance apps create a new silo. Notion is where I already plan my month, take notes, and track goals. Building Spendly on top of it means expenses live in the same workspace as my life, not in a separate app I have to remember to open.</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-num">02</div>
+        <div class="insight-finding">Why not a full React app?</div>
+        <div class="insight-headline">Complexity is a liability when you ship alone.</div>
+        <div class="insight-implication">A single HTML file + vanilla JS + Express means zero build pipeline, zero deployment complexity, one command to run. This is a personal tool, not a product. Every dependency I don't add is a failure mode I don't introduce. It runs on my phone through the browser in standalone mode, that is enough.</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-num">03</div>
+        <div class="insight-finding">The real value of AI in daily tools</div>
+        <div class="insight-headline">Not automation. Elimination of micro-decisions.</div>
+        <div class="insight-implication">Categorizing a transaction is a 3-second task. But it happens 10 times a day, every day. That's 30 minutes a month of pure cognitive overhead, before you even get to the analysis. Claude eliminates the input friction entirely. The value isn't "AI does analysis". The value is "I never think about categories again."</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-num">04</div>
+        <div class="insight-finding">What "agentic" actually means here</div>
+        <div class="insight-headline">Claude acts on real data, not descriptions of data.</div>
+        <div class="insight-implication">Agentic AI isn't about autonomy for its own sake, it's about grounding model outputs in live context. Spendly's analyze endpoint queries three databases, aggregates them, and hands Claude structured facts. The model's recommendations are falsifiable: if it says "cut dining spend", I can see the exact figure it's reacting to. That accountability is what makes the advice trustworthy.</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 6, REFLECTION
+         ══════════════════════════════════════ -->
+    <div class="reflection-card fade-up delay-4">
+      <blockquote>"The best AI tool is one that removes friction from a task you already do every day, not one that replaces a task you never did anyway."</blockquote>
+      <p>Spendly taught me that AI integration doesn't require complex infrastructure or a large team. A weekend, a clear problem, an API key, and a commitment to shipping something actually usable. The agentic pattern, fetch real data, construct structured context, get grounded recommendations, is replicable across dozens of personal and professional workflows. I intend to keep replicating it.</p>
+    </div>
+
+    <!-- FOOTER NAV -->
+    <div class="foot-nav fade-up delay-4" style="justify-content: center;">
+      <a href="projects-gallery.html" class="foot-link">All Projects →</a>
+    </div>
+
+  </div>
+
+</body>
+</html>
